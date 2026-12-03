@@ -217,6 +217,7 @@ require __DIR__ . '/../includes/header.php';
       <p>Full-screen background images shown on every page. Visitors can click anywhere to change the image.</p>
       <label><span><input type="checkbox" name="background_images_enabled" value="1" <?= $backgroundImagesEnabled ? 'checked' : '' ?>> Enable background images on website</span></label>
       <p class="muted">When enabled, active images from <a href="<?= url('admin/background-images.php') ?>">Manage background images</a> appear on all pages.</p>
+      <p class="muted">Add social media videos (TikTok, YouTube, Facebook) from <a href="<?= url('admin/social-media.php') ?>">Manage social media posts</a> — they appear on the homepage.</p>
     </section>
 
     <div class="homepage-admin-actions">
