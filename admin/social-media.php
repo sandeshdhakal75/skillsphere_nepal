@@ -107,6 +107,7 @@ require __DIR__ . '/../includes/header.php';
       <label class="full-field">Thumbnail (JPEG, PNG, WebP; up to 5 MB)<input type="file" name="thumbnail" accept="image/jpeg,image/png,image/webp" required></label>
       <label>Post title<input name="title" maxlength="200" required></label>
       <label>Video URL (full link)<input type="url" name="video_url" placeholder="https://..." required></label>
+      <label>Embed URL (for playing on website)<input type="url" name="embed_url" placeholder="https://www.youtube.com/embed/..." required></label>
       <label>Display order<input type="number" name="sort_order" min="0" max="100000" value="<?= count($posts) * 10 ?>" required></label>
       <label><span><input type="checkbox" name="is_active" value="1" checked> Show on homepage</span></label>
       <label>Visible to<select name="audience" required>
@@ -130,6 +131,7 @@ require __DIR__ . '/../includes/header.php';
         <label class="full-field">Replace thumbnail (optional)<input type="file" name="thumbnail" accept="image/jpeg,image/png,image/webp"></label>
         <label>Post title<input name="title" maxlength="200" value="<?= e($post['title']) ?>" required></label>
         <label>Video URL<input type="url" name="video_url" placeholder="https://..." value="<?= e($post['video_url']) ?>" required></label>
+        <label>Embed URL<input type="url" name="embed_url" placeholder="https://www.youtube.com/embed/..." value="<?= e($post['embed_url'] ?? '') ?>" required></label>
         <label>Display order<input type="number" name="sort_order" min="0" max="100000" value="<?= (int)$post['sort_order'] ?>" required></label>
         <label><span><input type="checkbox" name="is_active" value="1" <?= $post['is_active'] ? 'checked' : '' ?>> Show on homepage</span></label>
         <label>Visible to<select name="audience" required>
