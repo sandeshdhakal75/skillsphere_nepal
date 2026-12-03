@@ -3,7 +3,6 @@ declare(strict_types=1);
 
 define('APP_NAME', 'SkillSphere Nepal');
 define('DEFAULT_LANGUAGE', 'ne');
-define('BASE_URL', ''); // Example: /skillsphere_nepal when installed in a subfolder
 
 // Optional machine-local overrides. Create config/config.local.php (it is
 // gitignored) when this machine needs database settings that differ from the
@@ -24,6 +23,25 @@ $configValue = static function (string $name) use ($localConfig): string {
     }
     return isset($localConfig[strtolower($name)]) ? (string)$localConfig[strtolower($name)] : '';
 };
+// BASE_URL is auto-detected when the project lives in a subfolder of the web
+// server's document root (for example /skillsphere_nepal under htdocs). This
+// keeps asset links correct whether the site is served from a subfolder
+// (Apache) or from the domain root (PHP development server / public tunnel).
+// Set the BASE_URL environment variable or a 'base_url' value in
+// config/config.local.php to override the detection explicitly.
+$baseUrl = $configValue('BASE_URL');
+if ($baseUrl === '') {
+    $documentRoot = str_replace('\\', '/', (string)($_SERVER['DOCUMENT_ROOT'] ?? ''));
+    $projectRootPath = str_replace('\\', '/', dirname(__DIR__));
+    $normalizedDocumentRoot = rtrim($documentRoot, '/');
+    $normalizedProjectPath = rtrim($projectRootPath, '/');
+    if ($normalizedDocumentRoot !== ''
+        && stripos($normalizedProjectPath . '/', $normalizedDocumentRoot . '/') === 0
+        && strlen($normalizedProjectPath) > strlen($normalizedDocumentRoot)) {
+        $baseUrl = substr($normalizedProjectPath, strlen($normalizedDocumentRoot));
+    }
+}
+define('BASE_URL', $baseUrl);
 define('DB_HOST', $configValue('DB_HOST') ?: '127.0.0.1');
 define('DB_PORT', $configValue('DB_PORT') ?: '3306');
 define('DB_NAME', $configValue('DB_NAME') ?: 'skillsphere');

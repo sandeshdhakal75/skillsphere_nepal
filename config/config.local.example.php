@@ -15,4 +15,10 @@ return [
     'db_name' => 'skillsphere',
     'db_user' => 'root',
     'db_pass' => '',
+    // Optional: force the site's base URL path (for example
+    // '/skillsphere_nepal' when the site is installed in a subfolder).
+    // By default BASE_URL is auto-detected from the document root, so this is
+    // only needed for unusual layouts. A BASE_URL environment variable takes
+    // precedence over this value.
+    // 'base_url' => '/skillsphere_nepal',
 ];
