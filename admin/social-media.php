@@ -41,10 +41,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $platform = (string)($_POST['platform'] ?? '');
         if (!in_array($platform, ['facebook', 'youtube', 'tiktok'], true)) throw new RuntimeException('Select Facebook, YouTube or TikTok.');
         $title = trim((string)($_POST['title'] ?? ''));
-        $caption = trim((string)($_POST['caption'] ?? ''));
         $videoUrl = trim((string)($_POST['video_url'] ?? ''));
         if ($title === '' || mb_strlen($title) > 200) throw new RuntimeException('Title is required and must be no more than 200 characters.');
-        if ($caption === '' || mb_strlen($caption) > 500) throw new RuntimeException('Caption is required and must be no more than 500 characters.');
         if ($videoUrl === '' || mb_strlen($videoUrl) > 500) throw new RuntimeException('Video URL is required and must be no more than 500 characters.');
         $order = filter_var($_POST['sort_order'] ?? '', FILTER_VALIDATE_INT);
         if ($order === false || $order < 0 || $order > 100000) throw new RuntimeException('Enter a valid display order.');
@@ -55,12 +53,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
         $pdo->beginTransaction();
         if ($existing) {
-            $save = $pdo->prepare('UPDATE social_media_posts SET platform=?,title=?,caption=?,video_url=?,thumbnail_path=?,sort_order=?,is_active=? WHERE id=?');
-            $save->execute([$platform,$title,$caption,$videoUrl,$thumbnailPath,$order,$active,(int)$id]);
+            $save = $pdo->prepare('UPDATE social_media_posts SET platform=?,title=?,video_url=?,thumbnail_path=?,sort_order=?,is_active=? WHERE id=?');
+            $save->execute([$platform,$title,$videoUrl,$thumbnailPath,$order,$active,(int)$id]);
             audit_log('social_media_post_updated', 'social_media_post', (string)$id);
         } else {
-            $save = $pdo->prepare('INSERT INTO social_media_posts(platform,title,caption,video_url,thumbnail_path,sort_order,is_active,created_by) VALUES(?,?,?,?,?,?,?,?)');
-            $save->execute([$platform,$title,$caption,$videoUrl,$thumbnailPath,$order,$active,(int)current_user()['id']]);
+            $save = $pdo->prepare('INSERT INTO social_media_posts(platform,title,video_url,thumbnail_path,sort_order,is_active,created_by) VALUES(?,?,?,?,?,?,?)');
+            $save->execute([$platform,$title,$videoUrl,$thumbnailPath,$order,$active,(int)current_user()['id']]);
             $id = (int)$pdo->lastInsertId();
             audit_log('social_media_post_created', 'social_media_post', (string)$id);
         }
@@ -107,7 +105,6 @@ require __DIR__ . '/../includes/header.php';
       </select></label>
       <label class="full-field">Thumbnail (JPEG, PNG, WebP; up to 5 MB)<input type="file" name="thumbnail" accept="image/jpeg,image/png,image/webp" required></label>
       <label>Post title<input name="title" maxlength="200" required></label>
-      <label>Caption<input name="caption" maxlength="500" required></label>
       <label>Video URL (full link)<input type="url" name="video_url" placeholder="https://..." required></label>
       <label>Display order<input type="number" name="sort_order" min="0" max="100000" value="<?= count($posts) * 10 ?>" required></label>
       <label><span><input type="checkbox" name="is_active" value="1" checked> Show on homepage</span></label>
@@ -126,7 +123,6 @@ require __DIR__ . '/../includes/header.php';
         </select></label>
         <label class="full-field">Replace thumbnail (optional)<input type="file" name="thumbnail" accept="image/jpeg,image/png,image/webp"></label>
         <label>Post title<input name="title" maxlength="200" value="<?= e($post['title']) ?>" required></label>
-        <label>Caption<input name="caption" maxlength="500" value="<?= e($post['caption']) ?>" required></label>
         <label>Video URL<input type="url" name="video_url" placeholder="https://..." value="<?= e($post['video_url']) ?>" required></label>
         <label>Display order<input type="number" name="sort_order" min="0" max="100000" value="<?= (int)$post['sort_order'] ?>" required></label>
         <label><span><input type="checkbox" name="is_active" value="1" <?= $post['is_active'] ? 'checked' : '' ?>> Show on homepage</span></label>
