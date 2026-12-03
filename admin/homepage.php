@@ -149,6 +149,8 @@ require __DIR__ . '/../includes/header.php';
   <nav class="admin-section-jump" aria-label="Homepage sections">
     <?php foreach ($fieldGroups as $groupIndex => $group): ?><a href="#homepage-section-<?= (int)$groupIndex ?>"><?= e($group['title']) ?></a><?php endforeach; ?>
     <a href="#homepage-section-hero">Hero image</a>
+    <a href="#homepage-section-background">Background images</a>
+    <a href="<?= url('admin/social-media.php') ?>">Manage social media posts ↗</a>
   </nav>
   <div class="homepage-admin-actions"><button class="btn btn-primary" type="submit" form="homepage-content-form">Save homepage</button><a class="btn btn-outline" href="<?= url('index.php') ?>" target="_blank" rel="noopener">Preview homepage ↗</a><a class="btn btn-outline" href="<?= url('admin/social-media.php') ?>">Manage social media posts ↗</a></div>
 
