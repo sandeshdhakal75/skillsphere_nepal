@@ -5,6 +5,7 @@ $flashMessage = get_flash();
 $language = ui_language();
 $selectedLanguage = current_language();
 $navigationItems = navigation_items();
+require_once __DIR__ . '/public-page-fields.php';
 $aiWidgetContent = public_page_content(db());
 
 /* Background images for all pages */
