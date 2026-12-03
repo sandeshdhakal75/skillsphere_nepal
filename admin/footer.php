@@ -17,12 +17,28 @@ $copyrightStmt = $pdo->prepare("SELECT setting_value FROM site_settings WHERE se
 $copyrightStmt->execute();
 $copyrightText = $copyrightStmt->fetchColumn() ?? '© {year} SkillSphere Nepal. All rights reserved.';
 
+/* ─── Phone numbers (site_settings) ─── */
+$phoneNumbers = [];
+for ($i = 1; $i <= 3; $i++) {
+    $stmt = $pdo->prepare("SELECT setting_value FROM site_settings WHERE setting_key='footer_phone_{$i}'");
+    $stmt->execute();
+    $phoneNumbers[$i] = $stmt->fetchColumn() ?? '';
+}
+
 /* ─── Social media sites ─── */
 $sites = [];
 try {
     $sites = $pdo->query('SELECT * FROM social_media_sites ORDER BY sort_order,id')->fetchAll();
 } catch (PDOException $e) {
     $sites = [];
+}
+
+/* ─── Quick links (footer_quick_links) ─── */
+$quickLinks = [];
+try {
+    $quickLinks = $pdo->query('SELECT * FROM footer_quick_links ORDER BY sort_order,id')->fetchAll();
+} catch (PDOException $e) {
+    $quickLinks = [];
 }
 
 /* ─── POST handlers ─── */
@@ -115,6 +131,93 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         exit;
     }
 
+    /* Phone numbers */
+    if ($action === 'update_phones') {
+        try {
+            $pdo->beginTransaction();
+            $save = $pdo->prepare(
+                'INSERT INTO site_settings(setting_key,setting_value,updated_by) VALUES(?,?,?)
+                 ON DUPLICATE KEY UPDATE setting_value=VALUES(setting_value),updated_by=VALUES(updated_by)'
+            );
+            for ($i = 1; $i <= 3; $i++) {
+                $key = 'footer_phone_' . $i;
+                $value = trim((string)($_POST['phone_' . $i] ?? ''));
+                if ($value !== '' && mb_strlen($value) > 100) throw new RuntimeException('Phone number ' . $i . ' must be no more than 100 characters.');
+                $save->execute([$key, $value, (int)current_user()['id']]);
+                $phoneNumbers[$i] = $value;
+            }
+            $pdo->commit();
+            audit_log('footer_phones_updated', 'site_settings', 'footer_phones');
+            flash('success', 'Phone numbers updated.');
+        } catch (PDOException $e) {
+            if ($pdo->inTransaction()) $pdo->rollBack();
+            $errors[] = 'Phone numbers could not be saved.';
+        } catch (RuntimeException $e) {
+            $errors[] = $e->getMessage();
+        }
+        header('Location: ' . url('admin/footer.php'));
+        exit;
+    }
+
+    /* Quick link: add */
+    if ($action === 'quicklink_add') {
+        try {
+            $title = trim((string)($_POST['title'] ?? ''));
+            if ($title === '' || mb_strlen($title) > 200) throw new RuntimeException('Link title is required and must be no more than 200 characters.');
+            $url = trim((string)($_POST['url'] ?? ''));
+            if ($url === '' || mb_strlen($url) > 500) throw new RuntimeException('URL is required and must be no more than 500 characters.');
+            $order = filter_var($_POST['sort_order'] ?? '', FILTER_VALIDATE_INT);
+            if ($order === false || $order < 0 || $order > 100000) throw new RuntimeException('Enter a valid display order.');
+            $active = ($_POST['is_active'] ?? '') === '1' ? 1 : 0;
+            $pdo->prepare('INSERT INTO footer_quick_links(title,url,sort_order,is_active,created_by) VALUES(?,?,?,?,?)')
+                ->execute([$title,$url,$order,$active,(int)current_user()['id']]);
+            audit_log('footer_quicklink_created', 'footer_quick_link', (string)$pdo->lastInsertId());
+            flash('success', 'Quick link added.');
+        } catch (RuntimeException $e) {
+            $errors[] = $e->getMessage();
+        }
+        header('Location: ' . url('admin/footer.php'));
+        exit;
+    }
+
+    /* Quick link: update */
+    if ($action === 'quicklink_update') {
+        try {
+            $id = filter_var($_POST['link_id'] ?? '', FILTER_VALIDATE_INT);
+            if (!$id) throw new RuntimeException('Select a valid quick link.');
+            $title = trim((string)($_POST['title'] ?? ''));
+            if ($title === '' || mb_strlen($title) > 200) throw new RuntimeException('Link title is required.');
+            $url = trim((string)($_POST['url'] ?? ''));
+            if ($url === '' || mb_strlen($url) > 500) throw new RuntimeException('URL is required.');
+            $order = filter_var($_POST['sort_order'] ?? '', FILTER_VALIDATE_INT);
+            if ($order === false || $order < 0 || $order > 100000) throw new RuntimeException('Enter a valid display order.');
+            $active = ($_POST['is_active'] ?? '') === '1' ? 1 : 0;
+            $pdo->prepare('UPDATE footer_quick_links SET title=?,url=?,sort_order=?,is_active=? WHERE id=?')
+                ->execute([$title,$url,$order,$active,(int)$id]);
+            audit_log('footer_quicklink_updated', 'footer_quick_link', (string)$id);
+            flash('success', 'Quick link updated.');
+        } catch (RuntimeException $e) {
+            $errors[] = $e->getMessage();
+        }
+        header('Location: ' . url('admin/footer.php'));
+        exit;
+    }
+
+    /* Quick link: delete */
+    if ($action === 'quicklink_delete') {
+        try {
+            $id = filter_var($_POST['link_id'] ?? '', FILTER_VALIDATE_INT);
+            if (!$id) throw new RuntimeException('Select a valid quick link.');
+            $pdo->prepare('DELETE FROM footer_quick_links WHERE id=?')->execute([(int)$id]);
+            audit_log('footer_quicklink_deleted', 'footer_quick_link', (string)$id);
+            flash('success', 'Quick link deleted.');
+        } catch (RuntimeException $e) {
+            $errors[] = $e->getMessage();
+        }
+        header('Location: ' . url('admin/footer.php'));
+        exit;
+    }
+
     /* Footer tagline (existing) */
     if ($action === 'update_tagline') {
         $submittedSettings = ['en' => [], 'ne' => []];
@@ -172,7 +275,7 @@ require __DIR__ . '/../includes/header.php';
 <section class="section admin-page homepage-admin">
   <span class="eyebrow">SITE CONTENT</span>
   <h1>Manage footer</h1>
-  <p>Edit all footer content: tagline, copyright text, social media links, and navigation.</p>
+  <p>Edit all footer content: tagline, copyright, phone numbers, quick links, social media links, and navigation.</p>
   <?php foreach ($errors as $error): ?><div class="form-error"><?= e($error) ?></div><?php endforeach; ?>
 
   <!-- Footer tagline -->
@@ -208,6 +311,20 @@ require __DIR__ . '/../includes/header.php';
       <label>Copyright text<input name="copyright_text" value="<?= e(str_replace('{year}', '', $copyrightText)) ?>" maxlength="500"></label>
       <p class="form-hint">Example: © {year} SkillSphere Nepal. All rights reserved.</p>
       <div class="homepage-admin-actions"><button class="btn btn-primary" type="submit">Save copyright text</button></div>
+    </form>
+  </div>
+
+  <!-- Phone numbers -->
+  <div class="admin-form-card homepage-admin-group">
+    <h2>Phone numbers</h2>
+    <p>Contact phone numbers shown in the website footer.</p>
+    <form method="post" class="homepage-admin-form">
+      <input type="hidden" name="csrf_token" value="<?= e(csrf_token()) ?>">
+      <input type="hidden" name="action" value="update_phones">
+      <?php for ($i = 1; $i <= 3; $i++): ?>
+        <label>Phone number <?= $i ?><input type="tel" name="phone_<?= $i ?>" placeholder="e.g. +977-1-XXXXXXX" value="<?= e($phoneNumbers[$i] ?? '') ?>" maxlength="100"></label>
+      <?php endfor; ?>
+      <div class="homepage-admin-actions"><button class="btn btn-primary" type="submit">Save phone numbers</button></div>
     </form>
   </div>
 
@@ -248,6 +365,43 @@ require __DIR__ . '/../includes/header.php';
       </article>
     <?php endforeach; ?>
     <?php if (!$sites): ?><div class="empty-state"><h3>No social media sites yet</h3><p>Add sites above; active sites appear in the website footer.</p></div><?php endif; ?>
+  </div>
+
+  <!-- Quick links -->
+  <div class="admin-form-card homepage-admin-group">
+    <h2>Quick links</h2>
+    <p>Quick navigation links shown in the website footer.</p>
+    <form method="post" class="homepage-admin-form">
+      <input type="hidden" name="csrf_token" value="<?= e(csrf_token()) ?>">
+      <input type="hidden" name="action" value="quicklink_add">
+      <label>Link title<input name="title" placeholder="e.g. Courses, Contact Us" required></label>
+      <label>Link URL<input type="url" name="url" placeholder="https://..." required></label>
+      <label>Display order<input type="number" name="sort_order" min="0" max="100000" value="<?= count($quickLinks) * 10 ?>" required></label>
+      <label><span><input type="checkbox" name="is_active" value="1" checked> Show in footer</span></label>
+      <div class="homepage-admin-actions"><button class="btn btn-primary" type="submit">Add quick link</button></div>
+    </form>
+    <?php foreach ($quickLinks as $link): ?>
+      <article class="admin-form-card gallery-admin-card" style="margin-top:var(--space-4);">
+        <div class="gallery-admin-preview"><span><?= $link['is_active'] ? 'Active' : 'Hidden' ?> · <?= e($link['title']) ?></span></div>
+        <form method="post" class="homepage-admin-form">
+          <input type="hidden" name="csrf_token" value="<?= e(csrf_token()) ?>">
+          <input type="hidden" name="action" value="quicklink_update">
+          <input type="hidden" name="link_id" value="<?= (int)$link['id'] ?>">
+          <label>Link title<input name="title" value="<?= e($link['title']) ?>" required></label>
+          <label>Link URL<input type="url" name="url" value="<?= e($link['url']) ?>" required></label>
+          <label>Display order<input type="number" name="sort_order" min="0" max="100000" value="<?= (int)$link['sort_order'] ?>" required></label>
+          <label><span><input type="checkbox" name="is_active" value="1" <?= $link['is_active'] ? 'checked' : '' ?>> Show in footer</span></label>
+          <div class="gallery-admin-actions"><button class="btn btn-outline" type="submit">Save changes</button></div>
+        </form>
+        <form method="post" class="content-delete-form" onsubmit="return confirm('Delete this quick link?')" style="margin-top:var(--space-2);">
+          <input type="hidden" name="csrf_token" value="<?= e(csrf_token()) ?>">
+          <input type="hidden" name="action" value="quicklink_delete">
+          <input type="hidden" name="link_id" value="<?= (int)$link['id'] ?>">
+          <button class="btn btn-outline" type="submit">Delete link</button>
+        </form>
+      </article>
+    <?php endforeach; ?>
+    <?php if (!$quickLinks): ?><div class="empty-state"><h3>No quick links yet</h3><p>Add links above; active links appear in the website footer.</p></div><?php endif; ?>
   </div>
 
   <div class="homepage-admin-actions" style="margin-top:var(--space-6);">
