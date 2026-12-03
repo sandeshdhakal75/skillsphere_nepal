@@ -1,0 +1,136 @@
+<?php
+require_once __DIR__ . '/../config/config.php';
+require_once __DIR__ . '/../includes/uploads.php';
+require_permission('settings.manage');
+
+$pdo = db();
+$errors = [];
+$newThumbnail = null;
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    verify_csrf();
+    $action = (string)($_POST['action'] ?? '');
+    try {
+        if ($action === 'delete') {
+            $id = filter_var($_POST['post_id'] ?? '', FILTER_VALIDATE_INT);
+            if (!$id) throw new RuntimeException('Select a valid social media post.');
+            $stmt = $pdo->prepare('SELECT thumbnail_path FROM social_media_posts WHERE id=?');
+            $stmt->execute([(int)$id]);
+            $thumbPath = $stmt->fetchColumn();
+            if (!$thumbPath) throw new RuntimeException('Social media post not found.');
+            $pdo->beginTransaction();
+            $delete = $pdo->prepare('DELETE FROM social_media_posts WHERE id=?');
+            $delete->execute([(int)$id]);
+            audit_log('social_media_post_deleted', 'social_media_post', (string)$id);
+            $pdo->commit();
+            if ($thumbPath) remove_uploaded_image((string)$thumbPath, 'social');
+            flash('success', 'Social media post deleted.');
+            header('Location: ' . url('admin/social-media.php'));
+            exit;
+        }
+        if (!in_array($action, ['add', 'update'], true)) throw new RuntimeException('Unsupported action.');
+
+        $id = filter_var($_POST['post_id'] ?? '', FILTER_VALIDATE_INT);
+        if ($action === 'update' && !$id) throw new RuntimeException('Select a valid social media post.');
+        $existing = null;
+        if ($id) {
+            $stmt = $pdo->prepare('SELECT * FROM social_media_posts WHERE id=?');
+            $stmt->execute([(int)$id]);
+            $existing = $stmt->fetch();
+            if (!$existing) throw new RuntimeException('Social media post not found.');
+        }
+        $platform = (string)($_POST['platform'] ?? '');
+        if (!in_array($platform, ['facebook', 'youtube', 'tiktok'], true)) throw new RuntimeException('Select Facebook, YouTube or TikTok.');
+        $title = trim((string)($_POST['title'] ?? ''));
+        $caption = trim((string)($_POST['caption'] ?? ''));
+        $videoUrl = trim((string)($_POST['video_url'] ?? ''));
+        if ($title === '' || mb_strlen($title) > 200) throw new RuntimeException('Title is required and must be no more than 200 characters.');
+        if ($caption === '' || mb_strlen($caption) > 500) throw new RuntimeException('Caption is required and must be no more than 500 characters.');
+        if ($videoUrl === '' || mb_strlen($videoUrl) > 500) throw new RuntimeException('Video URL is required and must be no more than 500 characters.');
+        $order = filter_var($_POST['sort_order'] ?? '', FILTER_VALIDATE_INT);
+        if ($order === false || $order < 0 || $order > 100000) throw new RuntimeException('Enter a valid display order.');
+        $active = ($_POST['is_active'] ?? '') === '1' ? 1 : 0;
+        if (isset($_FILES['thumbnail'])) $newThumbnail = store_uploaded_image($_FILES['thumbnail'], 'social');
+        if (!$existing && !$newThumbnail) throw new RuntimeException('Choose a thumbnail image (JPEG, PNG, or WebP).');
+        $thumbnailPath = $newThumbnail ?: (string)$existing['thumbnail_path'];
+
+        $pdo->beginTransaction();
+        if ($existing) {
+            $save = $pdo->prepare('UPDATE social_media_posts SET platform=?,title=?,caption=?,video_url=?,thumbnail_path=?,sort_order=?,is_active=? WHERE id=?');
+            $save->execute([$platform,$title,$caption,$videoUrl,$thumbnailPath,$order,$active,(int)$id]);
+            audit_log('social_media_post_updated', 'social_media_post', (string)$id);
+        } else {
+            $save = $pdo->prepare('INSERT INTO social_media_posts(platform,title,caption,video_url,thumbnail_path,sort_order,is_active,created_by) VALUES(?,?,?,?,?,?,?,?)');
+            $save->execute([$platform,$title,$caption,$videoUrl,$thumbnailPath,$order,$active,(int)current_user()['id']]);
+            $id = (int)$pdo->lastInsertId();
+            audit_log('social_media_post_created', 'social_media_post', (string)$id);
+        }
+        $pdo->commit();
+        if ($newThumbnail && $existing && $existing['thumbnail_path'] !== $newThumbnail) remove_uploaded_image($existing['thumbnail_path'], 'social');
+        flash('success', 'Social media post saved.');
+        header('Location: ' . url('admin/social-media.php'));
+        exit;
+    } catch (RuntimeException $exception) {
+        if ($pdo->inTransaction()) $pdo->rollBack();
+        if ($newThumbnail) remove_uploaded_image($newThumbnail, 'social');
+        $errors[] = $exception->getMessage();
+    } catch (PDOException $exception) {
+        if ($pdo->inTransaction()) $pdo->rollBack();
+        if ($newThumbnail) remove_uploaded_image($newThumbnail, 'social');
+        error_log('Social media post save failed: ' . $exception->getMessage());
+        $errors[] = 'The social media post could not be saved. Check the server log for details.';
+    }
+}
+
+$posts = $pdo->query('SELECT * FROM social_media_posts ORDER BY sort_order,id')->fetchAll();
+$pageTitle = 'Manage social media posts';
+$pageStylesheets = ['assets/css/homepage.css'];
+require __DIR__ . '/../includes/header.php';
+?>
+<section class="section admin-page homepage-admin">
+  <span class="eyebrow">SOCIAL MEDIA</span>
+  <h1>Social media posts</h1>
+  <p>Add TikTok, YouTube or Facebook video posts. Active posts appear on the homepage so visitors can watch them without leaving the website.</p>
+  <?php foreach ($errors as $error): ?><div class="form-error"><?= e($error) ?></div><?php endforeach; ?>
+  <div class="admin-form-card">
+    <h2>Add a social media post</h2>
+    <form method="post" enctype="multipart/form-data" class="admin-course-form">
+      <input type="hidden" name="csrf_token" value="<?= e(csrf_token()) ?>"><input type="hidden" name="action" value="add"><input type="hidden" name="MAX_FILE_SIZE" value="5242880">
+      <label>Platform<select name="platform" required>
+        <option value="facebook">Facebook</option>
+        <option value="youtube">YouTube</option>
+        <option value="tiktok">TikTok</option>
+      </select></label>
+      <label class="full-field">Thumbnail (JPEG, PNG, WebP; up to 5 MB)<input type="file" name="thumbnail" accept="image/jpeg,image/png,image/webp" required></label>
+      <label>Post title<input name="title" maxlength="200" required></label>
+      <label>Caption<input name="caption" maxlength="500" required></label>
+      <label>Video URL (full link)<input type="url" name="video_url" placeholder="https://..." required></label>
+      <label>Display order<input type="number" name="sort_order" min="0" max="100000" value="<?= count($posts) * 10 ?>" required></label>
+      <label><span><input type="checkbox" name="is_active" value="1" checked> Show on homepage</span></label>
+      <div class="full-field"><button class="btn btn-primary" type="submit">Add social media post</button></div>
+    </form>
+  </div>
+  <?php foreach ($posts as $post): ?>
+    <article class="admin-form-card gallery-admin-card">
+      <div class="gallery-admin-preview"><img src="<?= e(url($post['thumbnail_path'])) ?>" alt="<?= e($post['title']) ?>"><span><?= $post['is_active'] ? 'Active' : 'Hidden' ?> · <?= e(ucfirst($post['platform'])) ?></span></div>
+      <form method="post" enctype="multipart/form-data" class="admin-course-form">
+        <input type="hidden" name="csrf_token" value="<?= e(csrf_token()) ?>"><input type="hidden" name="action" value="update"><input type="hidden" name="post_id" value="<?= (int)$post['id'] ?>"><input type="hidden" name="MAX_FILE_SIZE" value="5242880">
+        <label>Platform<select name="platform" required>
+          <option value="facebook" <?= $post['platform'] === 'facebook' ? 'selected' : '' ?>>Facebook</option>
+          <option value="youtube" <?= $post['platform'] === 'youtube' ? 'selected' : '' ?>>YouTube</option>
+          <option value="tiktok" <?= $post['platform'] === 'tiktok' ? 'selected' : '' ?>>TikTok</option>
+        </select></label>
+        <label class="full-field">Replace thumbnail (optional)<input type="file" name="thumbnail" accept="image/jpeg,image/png,image/webp"></label>
+        <label>Post title<input name="title" maxlength="200" value="<?= e($post['title']) ?>" required></label>
+        <label>Caption<input name="caption" maxlength="500" value="<?= e($post['caption']) ?>" required></label>
+        <label>Video URL<input type="url" name="video_url" placeholder="https://..." value="<?= e($post['video_url']) ?>" required></label>
+        <label>Display order<input type="number" name="sort_order" min="0" max="100000" value="<?= (int)$post['sort_order'] ?>" required></label>
+        <label><span><input type="checkbox" name="is_active" value="1" <?= $post['is_active'] ? 'checked' : '' ?>> Show on homepage</span></label>
+        <div class="full-field gallery-admin-actions"><button class="btn btn-outline" type="submit">Save changes</button></div>
+      </form>
+      <form method="post" class="content-delete-form" onsubmit="return confirm('Delete this social media post?')"><input type="hidden" name="csrf_token" value="<?= e(csrf_token()) ?>"><input type="hidden" name="action" value="delete"><input type="hidden" name="post_id" value="<?= (int)$post['id'] ?>"><button class="btn btn-outline" type="submit">Delete post</button></form>
+    </article>
+  <?php endforeach; ?>
+  <?php if (!$posts): ?><div class="empty-state"><h3>No social media posts yet</h3><p>Add posts above; only active posts appear on the homepage.</p></div><?php endif; ?>
+  <a class="btn btn-outline" href="<?= url('admin/homepage.php') ?>">Back to homepage settings</a>
+</section>
+<?php require __DIR__ . '/../includes/footer.php'; ?>
