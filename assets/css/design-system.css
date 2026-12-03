@@ -2279,7 +2279,7 @@ img {
   cursor: pointer;
   transition: all var(--transition-fast);
   min-height: 40px;
-  margin-left: auto;
+  margin-left: auto !important;
 }
 
 .theme-toggle:hover {
