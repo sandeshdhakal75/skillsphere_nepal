@@ -425,4 +425,151 @@ require __DIR__ . '/../includes/header.php';
     <a class="btn btn-outline" href="<?= url('index.php') ?>#site-footer" target="_blank" rel="noopener">Preview website footer ↗</a>
   </div>
 </section>
+
+<script>
+(() => {
+  const btn = document.getElementById('generateFooterSuggestions');
+  const status = document.getElementById('aiFooterStatus');
+  const list = document.getElementById('aiFooterSuggestionsList');
+  if (!btn) return;
+
+  btn.addEventListener('click', async () => {
+    btn.disabled = true;
+    status.textContent = 'AI is generating footer content suggestions…';
+    list.innerHTML = '';
+    try {
+      const response = await fetch((window.APP_BASE_URL || '/') + 'api/ai-chat.php', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json', 'X-CSRF-TOKEN': document.getElementById('csrfToken')?.value || ''},
+        body: JSON.stringify({action: 'footer_suggestions'})
+      });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || 'AI suggestions could not be generated.');
+      const s = data.suggestions || {};
+
+      const card = document.createElement('div');
+      card.className = 'ai-suggestion-batch';
+
+      // Tagline
+      if (s.tagline_en || s.tagline_ne) {
+        const section = document.createElement('div');
+        section.className = 'ai-suggestion-group';
+        section.innerHTML = `
+          <h4>Footer Tagline</h4>
+          <p><strong>English:</strong> <span class="ai-val tagline_en">${eHtml(s.tagline_en)}</span></p>
+          <p><strong>Nepali:</strong> <span class="ai-val tagline_ne">${eHtml(s.tagline_ne)}</span></p>
+          <button class="btn btn-outline btn-apply-tagline" data-tagline-en="${eAttr(s.tagline_en)}" data-tagline-ne="${eAttr(s.tagline_ne)}">Apply to tagline form</button>
+        `;
+        card.appendChild(section);
+      }
+
+      // Copyright
+      if (s.copyright_text) {
+        const section = document.createElement('div');
+        section.className = 'ai-suggestion-group';
+        section.innerHTML = `
+          <h4>Copyright Text</h4>
+          <p><span class="ai-val copyright_text">${eHtml(s.copyright_text)}</span></p>
+          <button class="btn btn-outline btn-apply-copyright" data-copyright="${eAttr(s.copyright_text)}">Apply to copyright form</button>
+        `;
+        card.appendChild(section);
+      }
+
+      // Phones
+      if (s.phones && s.phones.length) {
+        const section = document.createElement('div');
+        section.className = 'ai-suggestion-group';
+        let phonesHtml = '<h4>Phone Numbers</h4><ul>';
+        s.phones.forEach((p, i) => {
+          phonesHtml += `<li><span class="ai-val phone_${i+1}">${eHtml(p)}</span></li>`;
+        });
+        phonesHtml += `</ul><button class="btn btn-outline btn-apply-phones" data-phones='${eAttr(JSON.stringify(s.phones))}'>Apply to phone form</button>`;
+        section.innerHTML = phonesHtml;
+        card.appendChild(section);
+      }
+
+      // Quick links
+      if (s.quick_links && s.quick_links.length) {
+        const section = document.createElement('div');
+        section.className = 'ai-suggestion-group';
+        let linksHtml = '<h4>Quick Links</h4><ul>';
+        s.quick_links.forEach(l => {
+          linksHtml += `<li><strong>${eHtml(l.title)}</strong>: ${eHtml(l.url)}</li>`;
+        });
+        linksHtml += `</ul><button class="btn btn-outline btn-apply-quicklinks" data-links='${eAttr(JSON.stringify(s.quick_links))}'>Apply to quick links form</button>`;
+        section.innerHTML = linksHtml;
+        card.appendChild(section);
+      }
+
+      // Social sites
+      if (s.social_sites && s.social_sites.length) {
+        const section = document.createElement('div');
+        section.className = 'ai-suggestion-group';
+        let sitesHtml = '<h4>Social Media Sites</h4><ul>';
+        s.social_sites.forEach(site => {
+          sitesHtml += `<li><strong>${eHtml(site.platform)}</strong>: ${eHtml(site.url)} (icon: ${eHtml(site.icon || '')})</li>`;
+        });
+        sitesHtml += `</ul><button class="btn btn-outline btn-apply-social" data-sites='${eAttr(JSON.stringify(s.social_sites))}'>Apply to social sites form</button>`;
+        section.innerHTML = sitesHtml;
+        card.appendChild(section);
+      }
+
+      list.appendChild(card);
+      status.textContent = 'AI suggestions generated. Review and click "Apply" to fill the forms above.';
+    } catch (error) {
+      status.textContent = error.message || 'AI suggestions could not be generated.';
+    } finally {
+      btn.disabled = false;
+    }
+  });
+
+  // Apply handlers
+  function fillForm(selector, value) {
+    const el = document.querySelector(selector);
+    if (el) el.value = value;
+  }
+
+  document.getElementById('aiFooterSuggestionsList').addEventListener('click', (e) => {
+    const btn = e.target.closest('.btn-apply-tagline');
+    if (btn) {
+      fillForm('textarea[name="settings[en][tagline]"]', btn.dataset.taglineEn);
+      fillForm('textarea[name="settings[ne][tagline]"]', btn.dataset.taglineNe);
+      status.textContent = 'Tagline applied to form. Save to keep.';
+      return;
+    }
+    const btn2 = e.target.closest('.btn-apply-copyright');
+    if (btn2) {
+      fillForm('input[name="copyright_text"]', btn2.dataset.copyright);
+      status.textContent = 'Copyright applied to form. Save to keep.';
+      return;
+    }
+    const btn3 = e.target.closest('.btn-apply-phones');
+    if (btn3) {
+      const phones = JSON.parse(btn3.dataset.phones);
+      phones.forEach((p, i) => {
+        fillForm(`input[name="phone_${i+1}"]`, p);
+      });
+      status.textContent = 'Phone numbers applied to form. Save to keep.';
+      return;
+    }
+    const btn4 = e.target.closest('.btn-apply-quicklinks');
+    if (btn4) {
+      status.textContent = 'Quick links suggested. Please add them manually in the Quick links section above.';
+      return;
+    }
+    const btn5 = e.target.closest('.btn-apply-social');
+    if (btn5) {
+      status.textContent = 'Social sites suggested. Please add them manually in the Social media links section above.';
+      return;
+    }
+  });
+
+  function eHtml(str) {
+    return String(str ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
+  function eAttr(str) {
+    return String(str ?? '').replace(/"/g, '&quot;');
+  }
+})();
+</script>
 <?php require __DIR__ . '/../includes/footer.php'; ?>
