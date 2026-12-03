@@ -75,7 +75,12 @@ require __DIR__ . '/includes/header.php';
 <?php
 $mentors = db()->query("SELECT * FROM mentors WHERE status='published' ORDER BY sort_order,id LIMIT 3")->fetchAll();
 $articles = db()->query("SELECT * FROM articles WHERE status='published' ORDER BY created_at DESC LIMIT 3")->fetchAll();
-$socialPosts = db()->query("SELECT * FROM social_media_posts WHERE is_active=1 ORDER BY sort_order,id LIMIT 6")->fetchAll();
+$socialPosts = [];
+try {
+    $socialPosts = db()->query("SELECT * FROM social_media_posts WHERE is_active=1 ORDER BY sort_order,id LIMIT 6")->fetchAll();
+} catch (PDOException $e) {
+    $socialPosts = [];
+}
 ?>
 <section class="section section-soft">
   <div class="section-heading"><div><span class="eyebrow"><?= e(tr('Quick access')) ?></span><h2><?= e(tr('Explore more of SkillSphere')) ?></h2><p><?= e(tr('Jump to the area that matches what you need right now.')) ?></p></div></div>
