@@ -36,7 +36,6 @@ try {
   <script>window.APP_BASE_URL = <?= json_encode(url()) ?>;</script>
 </head>
 <body>
-<a class="skip-link" href="#main-content"><?= e(tr('Skip to main content')) ?></a>
 
 <!-- Background image system -->
 <?php if ($backgroundImagesEnabled && count($backgroundImages) > 0): ?>
