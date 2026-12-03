@@ -62,6 +62,25 @@ A responsive starter learning platform built with PHP 8+, MySQL, HTML, CSS and v
 
 For the PHP development server, run `C:\xampp\php\php.exe -S 127.0.0.1:8000 -t . router.php` from the project folder. `router.php` provides clean extensionless page URLs in this server; Apache uses the rewrite rules in `.htaccess`. Without the router, the app keeps `.php` in generated links because the built-in server does not process `.htaccess`.
 
+For a quick globally accessible test of this local setup, run `scripts\serve-test.ps1` (starts MariaDB, the PHP server, and a free Cloudflare quick tunnel that prints a public HTTPS URL). The tunnel URL changes each restart and only works while this machine is running.
+
+## Deploy to free PHP/MySQL hosting with GitHub Actions
+
+The repository includes `.github/workflows/deploy.yml`, which uploads the site to any FTP-enabled PHP/MySQL host on every push to `main` (and can be triggered manually from the Actions tab). This gives the site a permanent global URL that does not depend on a local machine. A free option is [InfinityFree](https://www.infinityfree.com/) (PHP 8, MySQL, free SSL, `.htaccess` support, no credit card).
+
+1. Sign up at the host and create a website; note the free subdomain (for example `skillsphere-nepal.great-site.net`).
+2. In the hosting control panel, create a MySQL database and note the database host, name, user and password.
+3. Find the FTP details in the panel (host such as `ftpupload.net`, username, password, port usually `21`).
+4. Add the FTP details as repository secrets on GitHub (Settings → Secrets and variables → Actions):
+   - `FTP_HOST`, `FTP_USERNAME`, `FTP_PASSWORD`
+   - `FTP_PORT` (optional, default `21`), `FTP_PROTOCOL` (optional, `ftp`, `ftps` or `ftps-legacy`), `FTP_SERVER_DIR` (optional, default `/`, must end with `/`; use the `htdocs` folder of the website)
+5. Push to `main` (or run the **Deploy website to hosting via FTP** workflow manually). The workflow uploads the code and never deletes excluded folders such as `uploads/`, `private/`, `.venv`, or `config/config.local.php`.
+6. Import `database.sql` followed by each `database/migrations/*.sql` in order into the remote database with the host's phpMyAdmin.
+7. In the host's File Manager, create `config/config.local.php` (copy from `config/config.local.example.php`) with the remote database credentials, and create `uploads/` with the same `.htaccess` guard found in the local `uploads/` folder.
+8. Open `https://your-subdomain/install.php`, create the first administrator, then delete `install.php`.
+
+After this, every push to GitHub automatically redeploys the site. Note: the read-aloud feature requires local Piper installation and is not available on typical shared hosts (the site still works; only the voice button reports that the voice is not installed). Keep AI and mail secrets in the host's environment variables or in a host-side `config/config.local.php` — never commit them.
+
 When upgrading an existing database, back it up first, then apply any migrations that have not yet been run. Migration `004_bilingual_experience.sql` adds Nepali content columns, translation storage, homepage gallery and editable navigation tables. It also copies existing homepage and public-page copy into the English translation records. Migration `005_refresh_default_homepage_copy.sql` refreshes only homepage fields that still match the original default copy; custom edits are left untouched.
 Migration `006_footer_management.sql` adds placement controls for header/footer navigation and seeds the initial footer links. Use `/admin/footer.php` to edit the bilingual footer tagline and `/admin/navigation.php` to add, edit, reorder, hide, or delete header and footer links. The destination selector offers the site's pages and published courses, plus a validated custom path or HTTPS URL option.
 Migration `007_website_ask_ai.sql` renames the AI entry point and refreshes only matching default copy. The public Ask AI page answers using public homepage, page, category and published-course information; it does not use learner accounts, unpublished content or general-purpose course tutoring.
