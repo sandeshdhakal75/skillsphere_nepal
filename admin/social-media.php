@@ -10,49 +10,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     verify_csrf();
     $action = (string)($_POST['action'] ?? '');
     try {
-        /* ─── Social media sites (footer profile links) ─── */
-        if ($action === 'site_delete') {
-            $id = filter_var($_POST['site_id'] ?? '', FILTER_VALIDATE_INT);
-            if (!$id) throw new RuntimeException('Select a valid social media site.');
-            $pdo->beginTransaction();
-            $delete = $pdo->prepare('DELETE FROM social_media_sites WHERE id=?');
-            $delete->execute([(int)$id]);
-            audit_log('social_media_site_deleted', 'social_media_site', (string)$id);
-            $pdo->commit();
-            flash('success', 'Social media site deleted.');
-            header('Location: ' . url('admin/social-media.php'));
-            exit;
-        }
-        if ($action === 'site_add' || $action === 'site_update') {
-            $id = filter_var($_POST['site_id'] ?? '', FILTER_VALIDATE_INT);
-            if ($action === 'site_update' && !$id) throw new RuntimeException('Select a valid social media site.');
-            $platform = trim((string)($_POST['platform'] ?? ''));
-            if ($platform === '' || mb_strlen($platform) > 50) throw new RuntimeException('Platform name is required and must be no more than 50 characters.');
-            $url = trim((string)($_POST['url'] ?? ''));
-            if ($url === '' || mb_strlen($url) > 500) throw new RuntimeException('URL is required and must be no more than 500 characters.');
-            $icon = trim((string)($_POST['icon'] ?? ''));
-            if (mb_strlen($icon) > 50) throw new RuntimeException('Icon must be no more than 50 characters.');
-            $order = filter_var($_POST['sort_order'] ?? '', FILTER_VALIDATE_INT);
-            if ($order === false || $order < 0 || $order > 100000) throw new RuntimeException('Enter a valid display order.');
-            $active = ($_POST['is_active'] ?? '') === '1' ? 1 : 0;
-            $pdo->beginTransaction();
-            if ($action === 'site_update') {
-                $save = $pdo->prepare('UPDATE social_media_sites SET platform=?,url=?,icon=?,sort_order=?,is_active=? WHERE id=?');
-                $save->execute([$platform,$url,$icon,$order,$active,(int)$id]);
-                audit_log('social_media_site_updated', 'social_media_site', (string)$id);
-            } else {
-                $save = $pdo->prepare('INSERT INTO social_media_sites(platform,url,icon,sort_order,is_active,created_by) VALUES(?,?,?,?,?,?)');
-                $save->execute([$platform,$url,$icon,$order,$active,(int)current_user()['id']]);
-                $id = (int)$pdo->lastInsertId();
-                audit_log('social_media_site_created', 'social_media_site', (string)$id);
-            }
-            $pdo->commit();
-            flash('success', 'Social media site saved.');
-            header('Location: ' . url('admin/social-media.php'));
-            exit;
-        }
-
-        if (!in_array($action, ['add', 'update'], true)) throw new RuntimeException('Unsupported action.');
+        if (!in_array($action, ['add', 'update', 'delete'], true)) throw new RuntimeException('Unsupported action.');
         if ($action === 'delete') {
             $id = filter_var($_POST['post_id'] ?? '', FILTER_VALIDATE_INT);
             if (!$id) throw new RuntimeException('Select a valid social media post.');
