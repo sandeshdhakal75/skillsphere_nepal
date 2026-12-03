@@ -39,7 +39,7 @@ document.addEventListener('DOMContentLoaded', () => {
   if (savedTheme) {
     applyTheme(savedTheme);
   } else {
-    applyTheme(getSystemTheme());
+    applyTheme('light');
   }
 
   if (themeToggle) {
@@ -48,13 +48,6 @@ document.addEventListener('DOMContentLoaded', () => {
       const next = isDark ? 'light' : 'dark';
       localStorage.setItem(THEME_KEY, next);
       applyTheme(next);
-    });
-  }
-
-  /* Sync with system preference changes when no saved preference */
-  if (!savedTheme && window.matchMedia) {
-    window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', e => {
-      applyTheme(e.matches ? 'dark' : 'light');
     });
   }
 });
