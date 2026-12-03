@@ -49,18 +49,19 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $order = filter_var($_POST['sort_order'] ?? '', FILTER_VALIDATE_INT);
         if ($order === false || $order < 0 || $order > 100000) throw new RuntimeException('Enter a valid display order.');
         $active = ($_POST['is_active'] ?? '') === '1' ? 1 : 0;
+        $audience = in_array($_POST['audience'] ?? '', ['all', 'authenticated', 'guest'], true) ? $_POST['audience'] : 'all';
         if (isset($_FILES['image'])) $newImage = store_uploaded_image($_FILES['image'], 'homepage');
         if (!$existing && !$newImage) throw new RuntimeException('Choose a JPEG, PNG, or WebP image to upload.');
         $imagePath = $newImage ?: (string)$existing['image_path'];
 
         $pdo->beginTransaction();
         if ($existing) {
-            $save = $pdo->prepare('UPDATE homepage_images SET image_path=?,alt_en=?,alt_ne=?,caption_en=?,caption_ne=?,sort_order=?,is_active=? WHERE id=?');
-            $save->execute([$imagePath,$fields['alt_en'],$fields['alt_ne'],$fields['caption_en'],$fields['caption_ne'],$order,$active,(int)$id]);
+            $save = $pdo->prepare('UPDATE homepage_images SET image_path=?,alt_en=?,alt_ne=?,caption_en=?,caption_ne=?,sort_order=?,is_active=?,audience=? WHERE id=?');
+            $save->execute([$imagePath,$fields['alt_en'],$fields['alt_ne'],$fields['caption_en'],$fields['caption_ne'],$order,$active,$audience,(int)$id]);
             audit_log('homepage_image_updated', 'homepage_image', (string)$id);
         } else {
-            $save = $pdo->prepare('INSERT INTO homepage_images(image_path,alt_en,alt_ne,caption_en,caption_ne,sort_order,is_active,created_by) VALUES(?,?,?,?,?,?,?,?)');
-            $save->execute([$imagePath,$fields['alt_en'],$fields['alt_ne'],$fields['caption_en'],$fields['caption_ne'],$order,$active,(int)current_user()['id']]);
+            $save = $pdo->prepare('INSERT INTO homepage_images(image_path,alt_en,alt_ne,caption_en,caption_ne,sort_order,is_active,audience,created_by) VALUES(?,?,?,?,?,?,?,?,?)');
+            $save->execute([$imagePath,$fields['alt_en'],$fields['alt_ne'],$fields['caption_en'],$fields['caption_ne'],$order,$active,$audience,(int)current_user()['id']]);
             $id = (int)$pdo->lastInsertId();
             audit_log('homepage_image_created', 'homepage_image', (string)$id);
         }
@@ -102,6 +103,11 @@ require __DIR__ . '/../includes/header.php';
       <label>Caption — Nepali<input lang="ne" name="caption_ne" maxlength="255" required></label>
       <label>Display order<input type="number" name="sort_order" min="0" max="100000" value="<?= count($images) * 10 ?>" required></label>
       <label><span><input type="checkbox" name="is_active" value="1" checked> Show on homepage</span></label>
+      <label>Visible to<select name="audience" required>
+        <option value="all">Everyone</option>
+        <option value="authenticated">Logged-in users only</option>
+        <option value="guest">Non-logged-in users only</option>
+      </select></label>
       <div class="full-field"><button class="btn btn-primary" type="submit">Add gallery image</button></div>
     </form>
   </div>
