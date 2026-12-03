@@ -48,6 +48,7 @@ require __DIR__.'/includes/header.php';
           <a class="btn btn-outline" href="<?= url('admin/navigation.php') ?>">Manage navigation</a>
           <a class="btn btn-outline" href="<?= url('admin/navigation-destinations.php') ?>">Manage destination names</a>
           <a class="btn btn-outline" href="<?= url('admin/footer.php') ?>">Edit footer</a>
+          <a class="btn btn-outline" href="<?= url('admin/social-media.php') ?>">Manage social media posts</a>
         </div></section>
         <section class="admin-shortcut-group"><h3>Messages</h3><div class="hero-actions">
           <a class="btn btn-outline" href="<?= url('admin/inquiries.php') ?>">Institution inquiries<?= $unreadInquiries ? ' (' . $unreadInquiries . ' new)' : '' ?></a>
