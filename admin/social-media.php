@@ -132,6 +132,11 @@ require __DIR__ . '/../includes/header.php';
         <label>Video URL<input type="url" name="video_url" placeholder="https://..." value="<?= e($post['video_url']) ?>" required></label>
         <label>Display order<input type="number" name="sort_order" min="0" max="100000" value="<?= (int)$post['sort_order'] ?>" required></label>
         <label><span><input type="checkbox" name="is_active" value="1" <?= $post['is_active'] ? 'checked' : '' ?>> Show on homepage</span></label>
+        <label>Visible to<select name="audience" required>
+          <option value="all" <?= $post['audience'] === 'all' ? 'selected' : '' ?>>Everyone</option>
+          <option value="authenticated" <?= $post['audience'] === 'authenticated' ? 'selected' : '' ?>>Logged-in users only</option>
+          <option value="guest" <?= $post['audience'] === 'guest' ? 'selected' : '' ?>>Non-logged-in users only</option>
+        </select></label>
         <div class="full-field gallery-admin-actions"><button class="btn btn-outline" type="submit">Save changes</button></div>
       </form>
       <form method="post" class="content-delete-form" onsubmit="return confirm('Delete this social media post?')"><input type="hidden" name="csrf_token" value="<?= e(csrf_token()) ?>"><input type="hidden" name="action" value="delete"><input type="hidden" name="post_id" value="<?= (int)$post['id'] ?>"><button class="btn btn-outline" type="submit">Delete post</button></form>
