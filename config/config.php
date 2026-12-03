@@ -4,11 +4,31 @@ declare(strict_types=1);
 define('APP_NAME', 'SkillSphere Nepal');
 define('DEFAULT_LANGUAGE', 'ne');
 define('BASE_URL', ''); // Example: /skillsphere_nepal when installed in a subfolder
-define('DB_HOST', getenv('DB_HOST') ?: '127.0.0.1');
-define('DB_PORT', getenv('DB_PORT') ?: '3306');
-define('DB_NAME', getenv('DB_NAME') ?: 'skillsphere');
-define('DB_USER', getenv('DB_USER') ?: 'root');
-define('DB_PASS', getenv('DB_PASS') ?: '');
+
+// Optional machine-local overrides. Create config/config.local.php (it is
+// gitignored) when this machine needs database settings that differ from the
+// defaults. Values there act as fallbacks when the matching environment
+// variables are not set, and they take precedence over the defaults below.
+$localConfig = [];
+$localConfigFile = __DIR__ . '/config.local.php';
+if (is_file($localConfigFile)) {
+    $loadedConfig = require $localConfigFile;
+    if (is_array($loadedConfig)) {
+        $localConfig = $loadedConfig;
+    }
+}
+$configValue = static function (string $name) use ($localConfig): string {
+    $value = getenv($name);
+    if (is_string($value) && $value !== '') {
+        return $value;
+    }
+    return isset($localConfig[strtolower($name)]) ? (string)$localConfig[strtolower($name)] : '';
+};
+define('DB_HOST', $configValue('DB_HOST') ?: '127.0.0.1');
+define('DB_PORT', $configValue('DB_PORT') ?: '3306');
+define('DB_NAME', $configValue('DB_NAME') ?: 'skillsphere');
+define('DB_USER', $configValue('DB_USER') ?: 'root');
+define('DB_PASS', $configValue('DB_PASS') ?: '');
 define('APP_URL', rtrim(getenv('APP_URL') ?: 'http://localhost/skillsphere_nepal', '/'));
 define('MAIL_FROM', getenv('MAIL_FROM') ?: 'noreply@skillsphere.local');
 $configuredAiApiUrl = getenv('AI_API_URL');

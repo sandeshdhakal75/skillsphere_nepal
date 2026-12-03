@@ -51,6 +51,7 @@ A responsive starter learning platform built with PHP 8+, MySQL, HTML, CSS and v
 19. Import `database/migrations/015_article_ai_review.sql` into the `skillsphere` database.
 20. Edit `config/config.php` or set environment variables for database credentials.
    If XAMPP MySQL is configured for port `3307`, set `DB_PORT=3307` (the default is `3306`).
+   Alternatively, copy `config/config.local.example.php` to `config/config.local.php` (gitignored) and set `db_port`, `db_user`, `db_pass`, etc. there — these values are used whenever the matching environment variables are not set, and they work for every web server (Apache or the PHP development server) without extra configuration.
 21. If using a subfolder, set `BASE_URL` to `/skillsphere_nepal`.
 22. Configure `APP_URL` to the absolute public URL if password recovery email is enabled. Configure `MAIL_FROM` and PHP mail transport for your hosting provider.
 23. Ensure Apache `mod_rewrite` and `.htaccess` overrides are enabled so URLs can omit `.php`.
