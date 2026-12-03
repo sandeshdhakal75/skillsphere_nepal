@@ -16,6 +16,10 @@ private/tts/*.onnx
 private/tts/*.onnx.json
 private/tts/python-path.txt
 
+# ---- Local test tunnel binary + temp scripts ----
+private/cloudflared.exe
+scripts/_dbcheck.php
+
 # ---- User-generated uploads (keep only the .htaccess guard) ----
 uploads/*
 !uploads/.htaccess
