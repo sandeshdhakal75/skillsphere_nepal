@@ -13,7 +13,8 @@ try {
     $bgEnabled = db()->query("SELECT setting_value FROM site_settings WHERE setting_key='background_images_enabled'")->fetchColumn();
     $backgroundImagesEnabled = (string)($bgEnabled ?? '1') === '1';
     if ($backgroundImagesEnabled) {
-        $bgStmt = db()->query("SELECT id, image_path, alt_en, alt_ne, caption_en, caption_ne FROM background_images WHERE is_active=1 ORDER BY sort_order,id");
+        $audienceClause = logged_in() ? "audience IN ('all','authenticated')" : "audience IN ('all','guest')";
+        $bgStmt = db()->query("SELECT id, image_path, alt_en, alt_ne, caption_en, caption_ne FROM background_images WHERE is_active=1 AND $audienceClause ORDER BY sort_order,id");
         $backgroundImages = $bgStmt->fetchAll();
     }
 } catch (PDOException $e) {

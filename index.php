@@ -6,9 +6,10 @@ $fieldGroups = homepage_field_groups();
 $pageTitle = current_language() === 'ne' ? 'नेपालमा सीप सिकौँ' : 'Learn practical skills in Nepal';
 $pageStylesheets = ['assets/css/homepage.css', 'assets/css/articles.css'];
 $featuredArticlePage = 'home';
-$categories = db()->query("SELECT * FROM categories WHERE is_active=1 ORDER BY sort_order")->fetchAll();
-$courses = db()->query("SELECT c.*, cat.name AS category_name,cat.name_ne AS category_name_ne FROM courses c LEFT JOIN categories cat ON cat.id=c.category_id WHERE c.status='published' ORDER BY c.created_at DESC LIMIT 3")->fetchAll();
-$galleryImages = db()->query('SELECT * FROM homepage_images WHERE is_active=1 ORDER BY sort_order,id')->fetchAll();
+$audienceClause = logged_in() ? "audience IN ('all','authenticated')" : "audience IN ('all','guest')";
+$categories = db()->query("SELECT * FROM categories WHERE is_active=1 AND $audienceClause ORDER BY sort_order")->fetchAll();
+$courses = db()->query("SELECT c.*, cat.name AS category_name,cat.name_ne AS category_name_ne FROM courses c LEFT JOIN categories cat ON cat.id=c.category_id WHERE c.status='published' AND c.$audienceClause ORDER BY c.created_at DESC LIMIT 3")->fetchAll();
+$galleryImages = db()->query("SELECT * FROM homepage_images WHERE is_active=1 AND $audienceClause ORDER BY sort_order,id")->fetchAll();
 $publishedCourseCount = (int)db()->query("SELECT COUNT(*) FROM courses WHERE status='published'")->fetchColumn();
 $settings = localized_site_content(db(), 'homepage', $fieldGroups);
 $heroImage = null;
@@ -73,11 +74,12 @@ require __DIR__ . '/includes/header.php';
 <?php endif; ?>
 
 <?php
-$mentors = db()->query("SELECT * FROM mentors WHERE status='published' ORDER BY sort_order,id LIMIT 3")->fetchAll();
-$articles = db()->query("SELECT * FROM articles WHERE status='published' ORDER BY created_at DESC LIMIT 3")->fetchAll();
+$audienceClause = logged_in() ? "audience IN ('all','authenticated')" : "audience IN ('all','guest')";
+$mentors = db()->query("SELECT * FROM mentors WHERE status='published' AND $audienceClause ORDER BY sort_order,id LIMIT 3")->fetchAll();
+$articles = db()->query("SELECT * FROM articles WHERE status='published' AND $audienceClause ORDER BY created_at DESC LIMIT 3")->fetchAll();
 $socialPosts = [];
 try {
-    $socialPosts = db()->query("SELECT * FROM social_media_posts WHERE is_active=1 ORDER BY sort_order,id LIMIT 6")->fetchAll();
+    $socialPosts = db()->query("SELECT * FROM social_media_posts WHERE is_active=1 AND $audienceClause ORDER BY sort_order,id LIMIT 6")->fetchAll();
 } catch (PDOException $e) {
     $socialPosts = [];
 }
