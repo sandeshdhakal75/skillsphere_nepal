@@ -27,7 +27,7 @@ param(
 #     the next poll cycle.
 
 if (-not (Test-Path $Repo)) { throw "Repository not found: $Repo" }
-if ($LogFile -eq "") { $LogFile = Join-Path (Split-Path $Repo) "private\auto-sync.log" }
+if ($LogFile -eq "") { $LogFile = Join-Path $Repo "private\auto-sync.log" }
 New-Item -ItemType Directory -Path (Split-Path $LogFile) -Force | Out-Null
 $env:GIT_TERMINAL_PROMPT = "0"
 
