@@ -10,7 +10,6 @@ if ((int)($_SESSION['content_click_cleanup_at'] ?? 0) <= time() - 3600) {
 }
 $footerContent = localized_site_content(db(), 'footer', footer_field_groups(), ui_language());
 $footerItems = navigation_items('footer');
-$aiWidgetContent = public_page_content(db());
 
 $copyrightRaw = db()->query("SELECT setting_value FROM site_settings WHERE setting_key='footer_copyright'")->fetchColumn() ?? '© {year} SkillSphere Nepal. All rights reserved.';
 $copyrightText = str_replace('{year}', (string)date('Y'), $copyrightRaw);
@@ -150,32 +149,6 @@ try {
   </div>
   <p class="personalization-status" id="personalizationStatus" role="status" aria-live="polite"></p>
 </section>
-<div class="ai-widget">
-  <section class="ai-widget-panel" id="aiWidgetPanel" aria-label="<?= e($aiWidgetContent['ai_page_assistant_name']) ?>" aria-hidden="true" hidden>
-    <div class="chat-shell ai-widget-shell">
-      <div class="chat-top">
-        <div class="ai-avatar" aria-hidden="true">AI</div>
-        <div><b><?= e($aiWidgetContent['ai_page_assistant_name']) ?></b><small><span class="online-dot"></span> <?= e($aiWidgetContent['ai_page_status']) ?></small></div>
-        <span class="chat-label"><?= e($aiWidgetContent['ai_page_chat_label']) ?></span>
-        <button class="ai-widget-close" id="aiWidgetClose" type="button" aria-label="<?= e(tr('Close chatbot')) ?>">×</button>
-      </div>
-      <div class="chat-messages" id="chatMessages" aria-live="polite">
-        <div class="chat-message assistant"><span class="message-avatar" aria-hidden="true">AI</span><div class="message-bubble"><b><?= e($aiWidgetContent['ai_page_greeting']) ?></b><p><?= e($aiWidgetContent['ai_page_welcome']) ?></p></div></div>
-      </div>
-      <div class="prompt-suggestions"><?php foreach (['one','two','three'] as $promptNumber): $prompt=$aiWidgetContent['ai_page_prompt_'.$promptNumber]; ?><button type="button" data-prompt="<?= e($prompt) ?>"><?= e($prompt) ?></button><?php endforeach; ?></div>
-      <form id="aiForm" class="chat-input-area">
-        <label class="visually-hidden" for="aiPrompt"><?= e(tr('Ask about courses, enrollment or SkillSphere...')) ?></label>
-        <textarea id="aiPrompt" rows="2" maxlength="3000" placeholder="<?= e(tr('Ask about courses, enrollment or SkillSphere...')) ?>" required></textarea>
-        <button class="send-button" id="sendAi" type="submit" aria-label="<?= e(tr('Send message')) ?>">↑</button>
-        <input type="hidden" id="csrfToken" value="<?= e(csrf_token()) ?>">
-      </form>
-      <div class="ai-disclaimer"><?= e($aiWidgetContent['ai_page_disclaimer']) ?></div>
-    </div>
-  </section>
-  <button class="ai-widget-launcher" id="aiWidgetToggle" type="button" aria-controls="aiWidgetPanel" aria-expanded="false" aria-label="<?= e(tr('Open chatbot')) ?>">
-    <span class="ai-widget-launcher-mark" aria-hidden="true">AI</span><span><?= e($aiWidgetContent['ai_page_chat_label']) ?></span>
-  </button>
-</div>
 <script>
 window.AI_TEXT = <?= json_encode([
     'you' => tr('You'),
