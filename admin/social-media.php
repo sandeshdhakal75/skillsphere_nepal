@@ -44,6 +44,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $videoUrl = trim((string)($_POST['video_url'] ?? ''));
         if ($title === '' || mb_strlen($title) > 200) throw new RuntimeException('Title is required and must be no more than 200 characters.');
         if ($videoUrl === '' || mb_strlen($videoUrl) > 500) throw new RuntimeException('Video URL is required and must be no more than 500 characters.');
+        $embedUrl = trim((string)($_POST['embed_url'] ?? ''));
+        if ($embedUrl === '' || mb_strlen($embedUrl) > 500) throw new RuntimeException('Embed URL is required and must be no more than 500 characters.');
         $order = filter_var($_POST['sort_order'] ?? '', FILTER_VALIDATE_INT);
         if ($order === false || $order < 0 || $order > 100000) throw new RuntimeException('Enter a valid display order.');
         $active = ($_POST['is_active'] ?? '') === '1' ? 1 : 0;
@@ -54,12 +56,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
         $pdo->beginTransaction();
         if ($existing) {
-            $save = $pdo->prepare('UPDATE social_media_posts SET platform=?,title=?,video_url=?,thumbnail_path=?,sort_order=?,is_active=?,audience=? WHERE id=?');
-            $save->execute([$platform,$title,$videoUrl,$thumbnailPath,$order,$active,$audience,(int)$id]);
+            $save = $pdo->prepare('UPDATE social_media_posts SET platform=?,title=?,video_url=?,embed_url=?,thumbnail_path=?,sort_order=?,is_active=?,audience=? WHERE id=?');
+            $save->execute([$platform,$title,$videoUrl,$embedUrl,$thumbnailPath,$order,$active,$audience,(int)$id]);
             audit_log('social_media_post_updated', 'social_media_post', (string)$id);
         } else {
-            $save = $pdo->prepare('INSERT INTO social_media_posts(platform,title,video_url,thumbnail_path,sort_order,is_active,audience,created_by) VALUES(?,?,?,?,?,?,?,?)');
-            $save->execute([$platform,$title,$videoUrl,$thumbnailPath,$order,$active,$audience,(int)current_user()['id']]);
+            $save = $pdo->prepare('INSERT INTO social_media_posts(platform,title,video_url,embed_url,thumbnail_path,sort_order,is_active,audience,created_by) VALUES(?,?,?,?,?,?,?,?,?)');
+            $save->execute([$platform,$title,$videoUrl,$embedUrl,$thumbnailPath,$order,$active,$audience,(int)current_user()['id']]);
             $id = (int)$pdo->lastInsertId();
             audit_log('social_media_post_created', 'social_media_post', (string)$id);
         }
