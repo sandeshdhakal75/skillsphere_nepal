@@ -1988,5 +1988,67 @@ img[src]:not([src*='.php']) {
   z-index: auto !important;
 }
 
+/* ─── Tablet: ensure all images are visible ─── */
+@media (min-width: 769px) and (max-width: 1024px) {
+  img {
+    visibility: visible !important;
+    opacity: 1 !important;
+    display: block !important;
+  }
+
+  .hero-visual,
+  .hero-photo,
+  .course-art,
+  .course-art img,
+  .purchase-art,
+  .purchase-art img,
+  .mentor-card-photo,
+  .mentor-card-photo img,
+  .mentor-profile-photo,
+  .mentor-profile-photo img,
+  .homepage-gallery-card img,
+  .article-image-gallery img,
+  .thumbnail-preview img {
+    visibility: visible !important;
+    opacity: 1 !important;
+    display: block !important;
+    height: auto !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    overflow: visible !important;
+  }
+
+  .hero-visual {
+    height: 340px !important;
+    min-height: 340px !important;
+    overflow: visible !important;
+  }
+
+  .hero-photo {
+    position: relative !important;
+    inset: auto !important;
+    width: 100% !important;
+    height: 100% !important;
+    overflow: hidden !important;
+  }
+
+  .hero-photo img {
+    position: relative !important;
+    inset: auto !important;
+    width: 100% !important;
+    height: 100% !important;
+    object-fit: cover !important;
+  }
+
+  .course-art {
+    height: 180px !important;
+    overflow: hidden !important;
+  }
+
+  html, body {
+    overflow-x: visible !important;
+  }
+}
+
 
 
