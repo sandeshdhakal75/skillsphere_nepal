@@ -1,0 +1,47 @@
+.article-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
+.article-card{border:1px solid var(--line);border-radius:15px;background:#fff;overflow:hidden}
+.article-card-content{padding:23px}
+.article-topic{display:inline-block;margin-left:10px;padding:4px 8px;border-radius:20px;background:#f0f3ed;color:#3e6654;font-size:10px;font-weight:700}
+.article-card time,.article-byline time{font-size:10px;color:var(--muted)}
+.article-card h3{font:700 19px/1.35 var(--display);margin:13px 0 9px}
+.article-card h3 a:hover{color:var(--purple)}
+.article-card p{color:var(--muted);font-size:12px;line-height:1.75;min-height:44px}
+.article-author{display:block;color:var(--muted);font-size:10px;margin:12px 0}
+.article-detail-section{max-width:900px}
+.article-detail{margin:25px auto 0;max-width:780px}
+.article-detail-header{border-bottom:1px solid var(--line);padding-bottom:25px;margin-bottom:28px}
+.article-detail-header h1{font:800 clamp(34px,5vw,52px)/1.15 var(--display);letter-spacing:-1.6px;margin:15px 0}
+.article-detail-excerpt{font-size:16px;line-height:1.7;color:var(--muted)}
+.article-byline{display:flex;gap:18px;flex-wrap:wrap;font-size:11px;color:var(--muted)}
+.article-body{font-size:15px;line-height:1.95;color:#4f4e62;overflow-wrap:anywhere}
+.article-card .article-card-ai-summary{min-height:0;margin:10px 0;padding:10px 12px;border-left:3px solid #c47a3a;background:#faf7f1;color:#4f4e62}
+.article-ai-summary{margin:0 0 16px;padding:20px 22px;border:1px solid #eadfce;border-left:4px solid #c47a3a;border-radius:8px;background:#faf7f1}
+.article-ai-summary strong{color:#703e20;font-size:12px}
+.article-ai-summary p{margin:8px 0;color:#4f4e62;font-size:14px;line-height:1.7}
+.article-ai-summary small,.article-ai-authorship small{display:block;margin-top:8px;color:var(--muted);font-size:10px}
+.article-ai-authorship{display:flex;align-items:baseline;gap:6px;flex-wrap:wrap;margin:0 0 22px;padding:12px 15px;border:1px solid var(--line);border-radius:8px;background:#fff;color:#5d5c6e;font-size:11px}
+.article-ai-report,.article-ai-disclosure{padding:16px 18px;border:1px solid #eadfce;border-radius:8px;background:#faf7f1;color:#4f4e62}
+.article-ai-report{margin:16px 20px}
+.article-ai-report p,.article-ai-disclosure p{font-size:12px;line-height:1.6}
+.article-ai-report ul{padding-left:20px;font-size:12px;line-height:1.7}
+.article-ai-consent{display:flex;align-items:center;gap:8px;margin:10px 0;font-size:12px}
+.article-ai-consent input{width:auto}
+.article-image-gallery{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:28px}
+.article-image-gallery figure{margin:0;overflow:hidden;border:1px solid var(--line);border-radius:14px;background:#f7f7fa}
+.article-image-gallery img{display:block;width:100%;height:auto;max-height:520px;object-fit:contain}
+.article-image-admin-list{display:flex;flex-wrap:wrap;gap:14px}
+.article-image-admin-list>strong{flex-basis:100%}
+.article-image-admin-item{display:flex;flex-direction:column;gap:8px;max-width:220px}
+.article-image-admin-item img{width:100%;height:130px;object-fit:cover;border:1px solid var(--line);border-radius:9px}
+.article-image-admin-item span{display:flex;align-items:center;gap:6px}
+.article-submit-section .admin-course-form small{color:var(--muted);font-size:11px}
+.article-submit-section{max-width:1000px;padding-top:45px}
+.article-submit-section .admin-form-card{background:#fff}
+.article-submit-section .admin-course-form textarea{min-height:90px}
+.article-archive-section{padding-top:42px}
+.article-archive-heading{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:22px}
+.article-archive-heading h1{margin:0;color:var(--navy);font:800 clamp(30px,3vw,38px)/1.2 var(--display);letter-spacing:-.8px}
+.article-archive-heading .btn{padding:10px 16px;font-size:12px}
+.dashboard-quick-actions{display:flex;gap:10px;flex-wrap:wrap}
+@media(max-width:800px){.article-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:540px){.article-grid{grid-template-columns:1fr}.article-image-gallery{grid-template-columns:1fr}.article-detail-section{padding-top:45px}.article-detail-header h1{font-size:36px}}

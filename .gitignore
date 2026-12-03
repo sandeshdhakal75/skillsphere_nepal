@@ -1,0 +1,21 @@
+# ---- PHP / general ----
+*.log
+.DS_Store
+Thumbs.db
+
+# ---- Local environment ----
+# Config is env-var driven; never commit real credentials.
+.env
+*.local.php
+
+# ---- Local TTS virtual environment (huge) ----
+private/tts/.venv/
+
+# ---- Large Piper TTS model binaries + machine-specific python path ----
+private/tts/*.onnx
+private/tts/*.onnx.json
+private/tts/python-path.txt
+
+# ---- User-generated uploads (keep only the .htaccess guard) ----
+uploads/*
+!uploads/.htaccess

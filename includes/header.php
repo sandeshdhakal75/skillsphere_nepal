@@ -1,0 +1,46 @@
+<?php
+require_once __DIR__ . '/navigation.php';
+$pageTitle = $pageTitle ?? APP_NAME;
+$flashMessage = get_flash();
+$language = ui_language();
+$selectedLanguage = current_language();
+$navigationItems = navigation_items();
+?>
+<!doctype html>
+<html lang="<?= e($language) ?>">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title><?= e($pageTitle) ?> | <?= APP_NAME ?></title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Lora:wght@500;600;700&family=Noto+Sans+Devanagari:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="<?= url('assets/css/style.css') ?>">
+  <?php foreach (($pageStylesheets ?? []) as $stylesheet): ?><link rel="stylesheet" href="<?= e(url($stylesheet)) ?>"><?php endforeach; ?>
+  <link rel="stylesheet" href="<?= url('assets/css/institutional.css') ?>">
+  <script>window.APP_BASE_URL = <?= json_encode(url()) ?>;</script>
+</head>
+<body>
+<a class="skip-link" href="#main-content"><?= e(tr('Skip to main content')) ?></a>
+<header class="topbar">
+  <a class="brand" href="<?= url('index.php') ?>"><span class="brand-mark" aria-hidden="true">S</span><span>SkillSphere<span class="brand-nepal"> Nepal</span></span></a>
+  <button class="menu-toggle" id="menuToggle" type="button" aria-label="<?= e(tr('Toggle navigation')) ?>" aria-controls="mainNav" aria-expanded="false">☰</button>
+  <nav class="nav-links" id="mainNav" aria-label="<?= e(tr('Main navigation')) ?>">
+    <?php foreach ($navigationItems as $item): ?>
+      <?php $label = $language === 'ne' ? $item['label_ne'] : $item['label_en']; ?>
+      <?php if ($item['target_type'] === 'logout'): ?>
+        <form method="post" action="<?= url('logout.php') ?>" class="nav-logout-form"><input type="hidden" name="csrf_token" value="<?= e(csrf_token()) ?>"><button class="<?= $item['is_primary'] ? 'nav-cta' : 'nav-link-button' ?>" type="submit"><?= e($label) ?></button></form>
+      <?php else: ?>
+        <a class="<?= $item['is_primary'] ? 'nav-cta' : '' ?>" href="<?= e(navigation_href($item)) ?>"><?= e($label) ?></a>
+      <?php endif; ?>
+    <?php endforeach; ?>
+    <div class="language-switch" role="group" aria-label="<?= e(tr('Choose language')) ?>">
+      <a href="<?= e(language_switch_url('ne')) ?>" lang="ne" <?= $selectedLanguage === 'ne' ? 'aria-current="page"' : '' ?>>नेपाली</a>
+      <span aria-hidden="true">·</span>
+      <a href="<?= e(language_switch_url('en')) ?>" lang="en" <?= $selectedLanguage === 'en' ? 'aria-current="page"' : '' ?>>English</a>
+    </div>
+  </nav>
+</header>
+<?php if ($flashMessage): ?>
+<div class="flash <?= e($flashMessage['type']) ?>" role="<?= $flashMessage['type'] === 'error' ? 'alert' : 'status' ?>" aria-live="<?= $flashMessage['type'] === 'error' ? 'assertive' : 'polite' ?>"><?= e($flashMessage['message']) ?></div>
+<?php endif; ?>
+<main id="main-content" tabindex="-1">
