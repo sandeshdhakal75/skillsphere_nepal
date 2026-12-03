@@ -5,6 +5,15 @@ $flashMessage = get_flash();
 $language = ui_language();
 $selectedLanguage = current_language();
 $navigationItems = navigation_items();
+
+/* Background images for all pages */
+$backgroundImages = [];
+try {
+    $bgStmt = db()->query("SELECT id, image_path, alt_en, alt_ne, caption_en, caption_ne FROM background_images WHERE is_active=1 ORDER BY sort_order,id");
+    $backgroundImages = $bgStmt->fetchAll();
+} catch (PDOException $e) {
+    $backgroundImages = [];
+}
 ?>
 <!doctype html>
 <html lang="<?= e($language) ?>">
@@ -22,6 +31,14 @@ $navigationItems = navigation_items();
 </head>
 <body>
 <a class="skip-link" href="#main-content"><?= e(tr('Skip to main content')) ?></a>
+
+<!-- Background image system -->
+<section id="pageBackgrounds" class="page-backgrounds" aria-label="Page background images" hidden>
+  <?php foreach ($backgroundImages as $i => $bg): ?>
+    <img src="<?= e(url($bg['image_path'])) ?>" alt="<?= e($bg['alt_en']) ?>" class="page-bg-img<?= $i === 0 ? ' page-bg-active' : '' ?>" data-bg-id="<?= (int)$bg['id'] ?>" data-bg-index="<?= $i ?>">
+  <?php endforeach; ?>
+</section>
+
 <header class="topbar">
   <a class="brand" href="<?= url('index.php') ?>"><span class="brand-mark" aria-hidden="true">S</span><span>SkillSphere<span class="brand-nepal"> Nepal</span></span></a>
   <button class="menu-toggle" id="menuToggle" type="button" aria-label="<?= e(tr('Toggle navigation')) ?>" aria-controls="mainNav" aria-expanded="false">☰</button>
