@@ -81,7 +81,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 }
 
-$posts = $pdo->query('SELECT * FROM social_media_posts ORDER BY sort_order,id')->fetchAll();
+$posts = [];
+try {
+    $posts = $pdo->query('SELECT * FROM social_media_posts ORDER BY sort_order,id')->fetchAll();
+} catch (PDOException $e) {
+    $posts = [];
+}
 $pageTitle = 'Manage social media posts';
 $pageStylesheets = ['assets/css/homepage.css'];
 require __DIR__ . '/../includes/header.php';
