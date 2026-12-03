@@ -23,7 +23,7 @@ if (!is_array($body)) {
 }
 
 $action = $body['action'] ?? 'chat';
-if (!in_array($action, ['chat', 'suggest_category_metadata', 'site_improvement_suggestions'], true)) {
+if (!in_array($action, ['chat', 'suggest_category_metadata', 'site_improvement_suggestions', 'footer_suggestions'], true)) {
     ai_response(['error' => tr('Unsupported AI action.')], 422);
 }
 if ($action === 'suggest_category_metadata'
@@ -31,6 +31,10 @@ if ($action === 'suggest_category_metadata'
     ai_response(['error' => tr('Access denied.')], 403);
 }
 if ($action === 'site_improvement_suggestions'
+    && (!logged_in() || !current_session_valid() || !user_has_permission('settings.manage'))) {
+    ai_response(['error' => tr('Access denied.')], 403);
+}
+if ($action === 'footer_suggestions'
     && (!logged_in() || !current_session_valid() || !user_has_permission('settings.manage'))) {
     ai_response(['error' => tr('Access denied.')], 403);
 }
@@ -116,6 +120,22 @@ if ($action === 'chat') {
     ];
     $temperature = 0.3;
     $maxTokens = 1400;
+} elseif ($action === 'footer_suggestions') {
+    $websiteContext = website_knowledge_context(db(), 'en');
+    $existingSites = db()->query('SELECT platform,url,icon FROM social_media_sites WHERE is_active=1 ORDER BY sort_order')->fetchAll();
+    $existingLinks = db()->query('SELECT title,url FROM footer_quick_links WHERE is_active=1 ORDER BY sort_order')->fetchAll();
+    $system = 'You are an assistant for SkillSphere Nepal administrators. Generate complete, ready-to-use footer content for a Nepali education and skills platform website. Return only valid JSON with keys: tagline_en, tagline_ne, copyright_text, phones (array of up to 3 strings), quick_links (array of objects with title and url), social_sites (array of objects with platform, url, and icon). The tagline should be inspiring and education-focused. Copyright should use {year} for the current year. Phone numbers should be plausible Nepali numbers. Quick links should include common pages like courses, mentors, articles, contact, about. Social sites should include Facebook, YouTube, TikTok, Instagram, LinkedIn with plausible profile URLs and emoji icons. Do not include markdown code blocks, just raw JSON.';
+    $reference = [
+        'public_website_content' => $websiteContext,
+        'existing_social_sites' => $existingSites,
+        'existing_quick_links' => $existingLinks,
+    ];
+    $messages = [
+        ['role' => 'system', 'content' => $system],
+        ['role' => 'user', 'content' => json_encode($reference, JSON_UNESCAPED_UNICODE)],
+    ];
+    $temperature = 0.3;
+    $maxTokens = 1600;
 }
 
 try {
