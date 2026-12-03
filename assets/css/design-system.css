@@ -2172,8 +2172,8 @@ textarea:focus {
   }
 
   .ai-widget {
-    right: var(--space-3);
-    bottom: var(--space-3);
+    right: var(--space-2);
+    top: var(--space-6);
     z-index: 1000;
   }
 
