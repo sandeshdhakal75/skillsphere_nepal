@@ -97,7 +97,7 @@ window.CONTENT_TRACKING_CONFIG = <?= json_encode([
 ], JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>;
 </script>
 <script src="<?= url('assets/js/admin-tools.js') ?>"></script>
-<script src="<?= url('assets/js/app.js') ?>?v=2"></script>
+<script src="<?= url('assets/js/app.js') ?>?v=3"></script>
 <script src="<?= url('assets/js/ai.js') ?>"></script>
 <script src="<?= url('assets/js/content-recommendations.js') ?>"></script>
 <script src="<?= url('assets/js/read-aloud.js') ?>"></script>
