@@ -25,6 +25,26 @@ $aiWidgetContent = public_page_content(db());
         <?php endif; ?>
       <?php endforeach; ?>
     </nav>
+
+    <?php
+    $socialSites = [];
+    try {
+        $socialSites = db()->query("SELECT * FROM social_media_sites WHERE is_active=1 ORDER BY sort_order,id")->fetchAll();
+    } catch (PDOException $e) {
+        $socialSites = [];
+    }
+    if ($socialSites): ?>
+    <nav class="footer-social" aria-label="<?= e(tr('Follow us on social media')) ?>">
+      <span class="footer-social-label"><?= e(tr('Follow us')) ?></span>
+      <div class="footer-social-links">
+        <?php foreach ($socialSites as $site): ?>
+          <a href="<?= e($site['url']) ?>" class="footer-social-link" target="_blank" rel="noopener" aria-label="<?= e(ucfirst($site['platform'])) ?>">
+            <span class="footer-social-icon"><?= e($site['icon'] ?: ucfirst(mb_substr($site['platform'], 0, 1))) ?></span>
+          </a>
+        <?php endforeach; ?>
+      </div>
+    </nav>
+    <?php endif; ?>
   </div>
   <div class="copyright">© <?= date('Y') ?> SkillSphere Nepal. <?= e(tr('All rights reserved.')) ?> <button class="personalization-settings" type="button" data-open-personalization><?= e(tr('Personalization settings')) ?></button></div>
 </footer>
