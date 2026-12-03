@@ -4,7 +4,7 @@ require_once __DIR__ . '/../includes/footer-fields.php';
 require_permission('settings.manage');
 
 $pdo = db();
-$pageTitle = 'Edit footer';
+$pageTitle = 'Manage footer';
 $fieldGroups = footer_field_groups();
 $settingsByLanguage = [
     'en' => localized_site_content($pdo, 'footer', $fieldGroups, 'en'),
@@ -12,57 +12,157 @@ $settingsByLanguage = [
 ];
 $errors = [];
 
+/* ─── Footer copyright (site_settings) ─── */
+$copyrightStmt = $pdo->prepare("SELECT setting_value FROM site_settings WHERE setting_key='footer_copyright'");
+$copyrightStmt->execute();
+$copyrightText = $copyrightStmt->fetchColumn() ?? '© {year} SkillSphere Nepal. All rights reserved.';
+
+/* ─── Social media sites ─── */
+$sites = [];
+try {
+    $sites = $pdo->query('SELECT * FROM social_media_sites ORDER BY sort_order,id')->fetchAll();
+} catch (PDOException $e) {
+    $sites = [];
+}
+
+/* ─── POST handlers ─── */
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     verify_csrf();
-    $submittedSettings = ['en' => [], 'ne' => []];
-    $postedSettings = $_POST['settings'] ?? [];
-    if (!is_array($postedSettings) || !is_array($postedSettings['en'] ?? null) || !is_array($postedSettings['ne'] ?? null)) {
-        $errors[] = 'Invalid footer content.';
-        $postedSettings = ['en' => [], 'ne' => []];
+    $action = (string)($_POST['action'] ?? '');
+
+    /* Social media site: add */
+    if ($action === 'site_add') {
+        try {
+            $platform = trim((string)($_POST['platform'] ?? ''));
+            if ($platform === '' || mb_strlen($platform) > 50) throw new RuntimeException('Platform name is required and must be no more than 50 characters.');
+            $url = trim((string)($_POST['url'] ?? ''));
+            if ($url === '' || mb_strlen($url) > 500) throw new RuntimeException('URL is required and must be no more than 500 characters.');
+            $icon = trim((string)($_POST['icon'] ?? ''));
+            if (mb_strlen($icon) > 50) throw new RuntimeException('Icon must be no more than 50 characters.');
+            $order = filter_var($_POST['sort_order'] ?? '', FILTER_VALIDATE_INT);
+            if ($order === false || $order < 0 || $order > 100000) throw new RuntimeException('Enter a valid display order.');
+            $active = ($_POST['is_active'] ?? '') === '1' ? 1 : 0;
+            $pdo->prepare('INSERT INTO social_media_sites(platform,url,icon,sort_order,is_active,created_by) VALUES(?,?,?,?,?,?)')
+                ->execute([$platform,$url,$icon,$order,$active,(int)current_user()['id']]);
+            audit_log('social_media_site_created', 'social_media_site', (string)$pdo->lastInsertId());
+            flash('success', 'Social media site added.');
+        } catch (RuntimeException $e) {
+            $errors[] = $e->getMessage();
+        }
+        header('Location: ' . url('admin/footer.php'));
+        exit;
     }
 
-    foreach (['en', 'ne'] as $language) {
-        foreach ($fieldGroups as $group) {
-            foreach ($group['fields'] as $field) {
-                $rawValue = $postedSettings[$language][$field['key']] ?? null;
-                if (!is_string($rawValue)) {
-                    $errors[] = 'Enter both language versions for the footer tagline.';
-                    continue;
+    /* Social media site: update */
+    if ($action === 'site_update') {
+        try {
+            $id = filter_var($_POST['site_id'] ?? '', FILTER_VALIDATE_INT);
+            if (!$id) throw new RuntimeException('Select a valid social media site.');
+            $platform = trim((string)($_POST['platform'] ?? ''));
+            if ($platform === '' || mb_strlen($platform) > 50) throw new RuntimeException('Platform name is required.');
+            $url = trim((string)($_POST['url'] ?? ''));
+            if ($url === '' || mb_strlen($url) > 500) throw new RuntimeException('URL is required.');
+            $icon = trim((string)($_POST['icon'] ?? ''));
+            if (mb_strlen($icon) > 50) throw new RuntimeException('Icon must be no more than 50 characters.');
+            $order = filter_var($_POST['sort_order'] ?? '', FILTER_VALIDATE_INT);
+            if ($order === false || $order < 0 || $order > 100000) throw new RuntimeException('Enter a valid display order.');
+            $active = ($_POST['is_active'] ?? '') === '1' ? 1 : 0;
+            $pdo->prepare('UPDATE social_media_sites SET platform=?,url=?,icon=?,sort_order=?,is_active=? WHERE id=?')
+                ->execute([$platform,$url,$icon,$order,$active,(int)$id]);
+            audit_log('social_media_site_updated', 'social_media_site', (string)$id);
+            flash('success', 'Social media site updated.');
+        } catch (RuntimeException $e) {
+            $errors[] = $e->getMessage();
+        }
+        header('Location: ' . url('admin/footer.php'));
+        exit;
+    }
+
+    /* Social media site: delete */
+    if ($action === 'site_delete') {
+        try {
+            $id = filter_var($_POST['site_id'] ?? '', FILTER_VALIDATE_INT);
+            if (!$id) throw new RuntimeException('Select a valid social media site.');
+            $pdo->prepare('DELETE FROM social_media_sites WHERE id=?')->execute([(int)$id]);
+            audit_log('social_media_site_deleted', 'social_media_site', (string)$id);
+            flash('success', 'Social media site deleted.');
+        } catch (RuntimeException $e) {
+            $errors[] = $e->getMessage();
+        }
+        header('Location: ' . url('admin/footer.php'));
+        exit;
+    }
+
+    /* Footer copyright */
+    if ($action === 'update_copyright') {
+        try {
+            $value = trim((string)($_POST['copyright_text'] ?? ''));
+            if (mb_strlen($value) > 500) throw new RuntimeException('Copyright text must be no more than 500 characters.');
+            $pdo->beginTransaction();
+            $pdo->prepare(
+                'INSERT INTO site_settings(setting_key,setting_value,updated_by) VALUES(?,?,?)
+                 ON DUPLICATE KEY UPDATE setting_value=VALUES(setting_value),updated_by=VALUES(updated_by)'
+            )->execute(['footer_copyright',$value,(int)current_user()['id']]);
+            $pdo->commit();
+            $copyrightText = $value;
+            audit_log('footer_copyright_updated', 'site_settings', 'footer_copyright');
+            flash('success', 'Footer copyright updated.');
+        } catch (PDOException $e) {
+            if ($pdo->inTransaction()) $pdo->rollBack();
+            $errors[] = 'Copyright text could not be saved.';
+        }
+        header('Location: ' . url('admin/footer.php'));
+        exit;
+    }
+
+    /* Footer tagline (existing) */
+    if ($action === 'update_tagline') {
+        $submittedSettings = ['en' => [], 'ne' => []];
+        $postedSettings = $_POST['settings'] ?? [];
+        if (!is_array($postedSettings) || !is_array($postedSettings['en'] ?? null) || !is_array($postedSettings['ne'] ?? null)) {
+            $errors[] = 'Invalid footer content.';
+            $postedSettings = ['en' => [], 'ne' => []];
+        }
+        foreach (['en', 'ne'] as $language) {
+            foreach ($fieldGroups as $group) {
+                foreach ($group['fields'] as $field) {
+                    $rawValue = $postedSettings[$language][$field['key']] ?? null;
+                    if (!is_string($rawValue)) {
+                        $errors[] = 'Enter both language versions for the footer tagline.';
+                        continue;
+                    }
+                    $value = trim($rawValue);
+                    if ($value === '' || mb_strlen($value) > $field['max']) {
+                        $errors[] = 'Footer tagline (' . strtoupper($language) . ') is required and must be no more than ' . $field['max'] . ' characters.';
+                        continue;
+                    }
+                    $submittedSettings[$language][$field['key']] = $value;
                 }
-                $value = trim($rawValue);
-                if ($value === '' || mb_strlen($value) > $field['max']) {
-                    $errors[] = 'Footer tagline (' . strtoupper($language) . ') is required and must be no more than ' . $field['max'] . ' characters.';
-                    continue;
-                }
-                $submittedSettings[$language][$field['key']] = $value;
             }
         }
-    }
-    foreach (['en', 'ne'] as $language) {
-        $settingsByLanguage[$language] = array_merge($settingsByLanguage[$language], $submittedSettings[$language]);
-    }
-
-    if (!$errors) {
-        try {
-            $pdo->beginTransaction();
-            $save = $pdo->prepare(
-                'INSERT INTO site_content_translations(content_key,language_code,content_value,updated_by) VALUES(?,?,?,?)
-                 ON DUPLICATE KEY UPDATE content_value=VALUES(content_value),updated_by=VALUES(updated_by)'
-            );
-            foreach ($submittedSettings as $language => $values) {
-                foreach ($values as $key => $value) {
-                    $save->execute(['footer.' . $key, $language, $value, (int)current_user()['id']]);
+        if (!$errors) {
+            try {
+                $pdo->beginTransaction();
+                $save = $pdo->prepare(
+                    'INSERT INTO site_content_translations(content_key,language_code,content_value,updated_by) VALUES(?,?,?,?)
+                     ON DUPLICATE KEY UPDATE content_value=VALUES(content_value),updated_by=VALUES(updated_by)'
+                );
+                foreach ($submittedSettings as $language => $values) {
+                    foreach ($values as $key => $value) {
+                        $save->execute(['footer.' . $key, $language, $value, (int)current_user()['id']]);
+                    }
                 }
+                audit_log('footer_updated', 'site_content', 'footer');
+                $pdo->commit();
+                flash('success', 'Footer tagline updated.');
+                $settingsByLanguage = [
+                    'en' => localized_site_content($pdo, 'footer', $fieldGroups, 'en'),
+                    'ne' => localized_site_content($pdo, 'footer', $fieldGroups, 'ne'),
+                ];
+            } catch (PDOException $exception) {
+                if ($pdo->inTransaction()) $pdo->rollBack();
+                $errors[] = 'Footer tagline could not be saved.';
             }
-            audit_log('footer_updated', 'site_content', 'footer');
-            $pdo->commit();
-            flash('success', 'Footer content updated.');
-            header('Location: ' . url('admin/footer.php'));
-            exit;
-        } catch (PDOException $exception) {
-            if ($pdo->inTransaction()) $pdo->rollBack();
-            error_log('Footer update failed: ' . $exception->getMessage());
-            $errors[] = 'Footer content could not be saved. Check the server log for details.';
         }
     }
 }
@@ -71,34 +171,88 @@ require __DIR__ . '/../includes/header.php';
 ?>
 <section class="section admin-page homepage-admin">
   <span class="eyebrow">SITE CONTENT</span>
-  <h1>Edit footer</h1>
-  <p>Update the footer introduction in English and Nepali, or manage its links separately.</p>
+  <h1>Manage footer</h1>
+  <p>Edit all footer content: tagline, copyright text, social media links, and navigation.</p>
   <?php foreach ($errors as $error): ?><div class="form-error"><?= e($error) ?></div><?php endforeach; ?>
-  <div class="homepage-admin-actions"><button class="btn btn-primary" type="submit" form="footer-content-form">Save footer</button><a class="btn btn-outline" href="<?= url('index.php') ?>#site-footer" target="_blank" rel="noopener">Preview website footer ↗</a><a class="btn btn-outline" href="<?= url('admin/navigation.php') ?>">Manage footer links</a></div>
-  <form id="footer-content-form" method="post" class="homepage-admin-form">
-    <input type="hidden" name="csrf_token" value="<?= e(csrf_token()) ?>">
-    <?php foreach ($fieldGroups as $group): ?>
-      <section class="admin-form-card homepage-admin-group">
-        <h2><?= e($group['title']) ?></h2>
-        <p><?= e($group['description']) ?></p>
-        <div class="admin-course-form">
-          <?php foreach ($group['fields'] as $field): ?>
-            <div class="bilingual-field full-field">
-              <label><?= e($field['label']) ?> — English
-                <textarea name="settings[en][<?= e($field['key']) ?>]" rows="3" maxlength="<?= (int)$field['max'] ?>" required><?= e($settingsByLanguage['en'][$field['key']]) ?></textarea>
-              </label>
-              <label><?= e($field['label']) ?> — नेपाली
-                <textarea lang="ne" name="settings[ne][<?= e($field['key']) ?>]" rows="3" maxlength="<?= (int)$field['max'] ?>" required><?= e($settingsByLanguage['ne'][$field['key']]) ?></textarea>
-              </label>
-            </div>
-          <?php endforeach; ?>
-        </div>
-      </section>
+
+  <!-- Footer tagline -->
+  <div class="admin-form-card homepage-admin-group">
+    <h2>Footer tagline</h2>
+    <p>Short introduction shown beside the SkillSphere Nepal name.</p>
+    <form id="footer-content-form" method="post" class="homepage-admin-form">
+      <input type="hidden" name="csrf_token" value="<?= e(csrf_token()) ?>">
+      <input type="hidden" name="action" value="update_tagline">
+      <?php foreach ($fieldGroups as $group): ?>
+        <?php foreach ($group['fields'] as $field): ?>
+          <div class="bilingual-field full-field">
+            <label><?= e($field['label']) ?> — English
+              <textarea name="settings[en][<?= e($field['key']) ?>]" rows="3" maxlength="<?= (int)$field['max'] ?>" required><?= e($settingsByLanguage['en'][$field['key']]) ?></textarea>
+            </label>
+            <label><?= e($field['label']) ?> — नेपाली
+              <textarea lang="ne" name="settings[ne][<?= e($field['key']) ?>]" rows="3" maxlength="<?= (int)$field['max'] ?>" required><?= e($settingsByLanguage['ne'][$field['key']]) ?></textarea>
+            </label>
+          </div>
+        <?php endforeach; ?>
+      <?php endforeach; ?>
+      <div class="homepage-admin-actions"><button class="btn btn-primary" type="submit">Save footer tagline</button></div>
+    </form>
+  </div>
+
+  <!-- Footer copyright -->
+  <div class="admin-form-card homepage-admin-group">
+    <h2>Footer copyright</h2>
+    <p>Copyright text shown at the bottom of the footer. Use <code>{year}</code> for the current year.</p>
+    <form method="post" class="homepage-admin-form">
+      <input type="hidden" name="csrf_token" value="<?= e(csrf_token()) ?>">
+      <input type="hidden" name="action" value="update_copyright">
+      <label>Copyright text<input name="copyright_text" value="<?= e(str_replace('{year}', '', $copyrightText)) ?>" maxlength="500"></label>
+      <p class="form-hint">Example: © {year} SkillSphere Nepal. All rights reserved.</p>
+      <div class="homepage-admin-actions"><button class="btn btn-primary" type="submit">Save copyright text</button></div>
+    </form>
+  </div>
+
+  <!-- Social media sites -->
+  <div class="admin-form-card homepage-admin-group">
+    <h2>Social media links (footer)</h2>
+    <p>Social networking sites that appear as links in the website footer.</p>
+    <form method="post" class="homepage-admin-form">
+      <input type="hidden" name="csrf_token" value="<?= e(csrf_token()) ?>">
+      <input type="hidden" name="action" value="site_add">
+      <label>Platform name<input name="platform" placeholder="e.g. Instagram, LinkedIn, X" required></label>
+      <label>Profile URL<input type="url" name="url" placeholder="https://..." required></label>
+      <label>Icon (emoji or text)<input name="icon" placeholder="📷" value=""></label>
+      <label>Display order<input type="number" name="sort_order" min="0" max="100000" value="<?= count($sites) * 10 ?>" required></label>
+      <label><span><input type="checkbox" name="is_active" value="1" checked> Show in footer</span></label>
+      <div class="homepage-admin-actions"><button class="btn btn-primary" type="submit">Add social media site</button></div>
+    </form>
+    <?php foreach ($sites as $site): ?>
+      <article class="admin-form-card gallery-admin-card" style="margin-top:var(--space-4);">
+        <div class="gallery-admin-preview"><span class="site-icon"><?= e($site['icon'] ?: ucfirst(mb_substr($site['platform'], 0, 1))) ?></span><span><?= $site['is_active'] ? 'Active' : 'Hidden' ?> · <?= e(ucfirst($site['platform'])) ?></span></div>
+        <form method="post" class="homepage-admin-form">
+          <input type="hidden" name="csrf_token" value="<?= e(csrf_token()) ?>">
+          <input type="hidden" name="action" value="site_update">
+          <input type="hidden" name="site_id" value="<?= (int)$site['id'] ?>">
+          <label>Platform name<input name="platform" value="<?= e($site['platform']) ?>" required></label>
+          <label>Profile URL<input type="url" name="url" value="<?= e($site['url']) ?>" required></label>
+          <label>Icon (emoji or text)<input name="icon" value="<?= e($site['icon'] ?? '') ?>"></label>
+          <label>Display order<input type="number" name="sort_order" min="0" max="100000" value="<?= (int)$site['sort_order'] ?>" required></label>
+          <label><span><input type="checkbox" name="is_active" value="1" <?= $site['is_active'] ? 'checked' : '' ?>> Show in footer</span></label>
+          <div class="gallery-admin-actions"><button class="btn btn-outline" type="submit">Save changes</button></div>
+        </form>
+        <form method="post" class="content-delete-form" onsubmit="return confirm('Delete this social media site?')" style="margin-top:var(--space-2);">
+          <input type="hidden" name="csrf_token" value="<?= e(csrf_token()) ?>">
+          <input type="hidden" name="action" value="site_delete">
+          <input type="hidden" name="site_id" value="<?= (int)$site['id'] ?>">
+          <button class="btn btn-outline" type="submit">Delete site</button>
+        </form>
+      </article>
     <?php endforeach; ?>
-    <div class="homepage-admin-actions">
-      <button class="btn btn-primary" type="submit">Save footer</button>
-      <a class="btn btn-outline" href="<?= url('admin/navigation.php') ?>">Manage footer links</a>
-    </div>
-  </form>
+    <?php if (!$sites): ?><div class="empty-state"><h3>No social media sites yet</h3><p>Add sites above; active sites appear in the website footer.</p></div><?php endif; ?>
+  </div>
+
+  <div class="homepage-admin-actions" style="margin-top:var(--space-6);">
+    <a class="btn btn-outline" href="<?= url('admin/navigation.php') ?>">Manage footer navigation links ↗</a>
+    <a class="btn btn-outline" href="<?= url('index.php') ?>#site-footer" target="_blank" rel="noopener">Preview website footer ↗</a>
+  </div>
 </section>
 <?php require __DIR__ . '/../includes/footer.php'; ?>

@@ -11,6 +11,9 @@ if ((int)($_SESSION['content_click_cleanup_at'] ?? 0) <= time() - 3600) {
 $footerContent = localized_site_content(db(), 'footer', footer_field_groups(), ui_language());
 $footerItems = navigation_items('footer');
 $aiWidgetContent = public_page_content(db());
+
+$copyrightRaw = db()->query("SELECT setting_value FROM site_settings WHERE setting_key='footer_copyright'")->fetchColumn() ?? '© {year} SkillSphere Nepal. All rights reserved.';
+$copyrightText = str_replace('{year}', (string)date('Y'), $copyrightRaw);
 ?>
 <footer class="footer" id="site-footer">
   <div class="footer-inner">
@@ -46,7 +49,7 @@ $aiWidgetContent = public_page_content(db());
     </nav>
     <?php endif; ?>
   </div>
-  <div class="copyright">© <?= date('Y') ?> SkillSphere Nepal. <?= e(tr('All rights reserved.')) ?> <button class="personalization-settings" type="button" data-open-personalization><?= e(tr('Personalization settings')) ?></button></div>
+  <div class="copyright"><?= e($copyrightText) ?> <button class="personalization-settings" type="button" data-open-personalization><?= e(tr('Personalization settings')) ?></button></div>
 </footer>
 <div class="read-aloud-controls" role="group" aria-label="<?= e(tr('Page reading controls')) ?>">
   <button class="read-aloud-toggle" type="button" id="readAloudToggle" aria-pressed="false" title="<?= e(tr('Read page aloud')) ?>" aria-label="<?= e(tr('Read page aloud')) ?>" aria-describedby="readAloudDescription"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path><path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path></svg></button>
