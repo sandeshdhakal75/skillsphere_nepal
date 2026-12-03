@@ -131,7 +131,13 @@ try {
 } catch (PDOException $e) {
     $posts = [];
 }
-$pageTitle = 'Manage social media posts';
+$sites = [];
+try {
+    $sites = $pdo->query('SELECT * FROM social_media_sites ORDER BY sort_order,id')->fetchAll();
+} catch (PDOException $e) {
+    $sites = [];
+}
+$pageTitle = 'Manage social media';
 $pageStylesheets = ['assets/css/homepage.css'];
 require __DIR__ . '/../includes/header.php';
 ?>
@@ -190,6 +196,36 @@ require __DIR__ . '/../includes/header.php';
     </article>
   <?php endforeach; ?>
   <?php if (!$posts): ?><div class="empty-state"><h3>No social media posts yet</h3><p>Add posts above; only active posts appear on the homepage.</p></div><?php endif; ?>
+
+  <div class="admin-form-card">
+    <h2>Social media sites (footer links)</h2>
+    <p>Add social networking sites that appear as links in the website footer.</p>
+    <form method="post" class="admin-course-form">
+      <input type="hidden" name="csrf_token" value="<?= e(csrf_token()) ?>"><input type="hidden" name="action" value="site_add"><input type="hidden" name="MAX_FILE_SIZE" value="5242880">
+      <label>Platform name<input name="platform" placeholder="e.g. Instagram, LinkedIn, X" required></label>
+      <label>Profile URL<input type="url" name="url" placeholder="https://..." required></label>
+      <label>Icon (emoji or text)<input name="icon" placeholder="📷" value=""></label>
+      <label>Display order<input type="number" name="sort_order" min="0" max="100000" value="<?= count($sites) * 10 ?>" required></label>
+      <label><span><input type="checkbox" name="is_active" value="1" checked> Show in footer</span></label>
+      <div class="full-field"><button class="btn btn-primary" type="submit">Add social media site</button></div>
+    </form>
+  </div>
+  <?php foreach ($sites as $site): ?>
+    <article class="admin-form-card gallery-admin-card">
+      <div class="gallery-admin-preview"><span class="site-icon"><?= e($site['icon'] ?: ucfirst(mb_substr($site['platform'], 0, 1))) ?></span><span><?= $site['is_active'] ? 'Active' : 'Hidden' ?> · <?= e(ucfirst($site['platform'])) ?></span></div>
+      <form method="post" class="admin-course-form">
+        <input type="hidden" name="csrf_token" value="<?= e(csrf_token()) ?>"><input type="hidden" name="action" value="site_update"><input type="hidden" name="site_id" value="<?= (int)$site['id'] ?>">
+        <label>Platform name<input name="platform" value="<?= e($site['platform']) ?>" required></label>
+        <label>Profile URL<input type="url" name="url" value="<?= e($site['url']) ?>" required></label>
+        <label>Icon (emoji or text)<input name="icon" value="<?= e($site['icon'] ?? '') ?>"></label>
+        <label>Display order<input type="number" name="sort_order" min="0" max="100000" value="<?= (int)$site['sort_order'] ?>" required></label>
+        <label><span><input type="checkbox" name="is_active" value="1" <?= $site['is_active'] ? 'checked' : '' ?>> Show in footer</span></label>
+        <div class="full-field gallery-admin-actions"><button class="btn btn-outline" type="submit">Save changes</button></div>
+      </form>
+      <form method="post" class="content-delete-form" onsubmit="return confirm('Delete this social media site?')"><input type="hidden" name="csrf_token" value="<?= e(csrf_token()) ?>"><input type="hidden" name="action" value="site_delete"><input type="hidden" name="site_id" value="<?= (int)$site['id'] ?>"><button class="btn btn-outline" type="submit">Delete site</button></form>
+    </article>
+  <?php endforeach; ?>
+  <?php if (!$sites): ?><div class="empty-state"><h3>No social media sites yet</h3><p>Add sites above; active sites appear in the website footer.</p></div><?php endif; ?>
   <a class="btn btn-outline" href="<?= url('admin/homepage.php') ?>">Back to homepage settings</a>
 </section>
 <?php require __DIR__ . '/../includes/footer.php'; ?>
