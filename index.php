@@ -71,6 +71,62 @@ require __DIR__ . '/includes/header.php';
   </div>
 </section>
 <?php endif; ?>
+
+<?php
+$mentors = db()->query("SELECT * FROM mentors WHERE is_active=1 ORDER BY sort_order,id LIMIT 3")->fetchAll();
+$articles = db()->query("SELECT * FROM articles WHERE status='published' ORDER BY created_at DESC LIMIT 3")->fetchAll();
+$socialPosts = db()->query("SELECT * FROM social_media_posts WHERE is_active=1 ORDER BY sort_order,id LIMIT 6")->fetchAll();
+?>
+<section class="section section-soft">
+  <div class="section-heading"><div><span class="eyebrow"><?= e(tr('Quick access')) ?></span><h2><?= e(tr('Explore more of SkillSphere')) ?></h2><p><?= e(tr('Jump to the area that matches what you need right now.')) ?></p></div></div>
+  <div class="summary-grid">
+    <a class="summary-card" href="<?= url('courses.php') ?>">
+      <div class="summary-icon">📚</div>
+      <h3><?= e(tr('Courses')) ?></h3>
+      <p><?= e(tr('Browse all published learning programs and enroll.')) ?></p>
+      <span class="summary-arrow"><?= e(tr('See all courses')) ?> →</span>
+    </a>
+    <a class="summary-card" href="<?= url('mentors.php') ?>">
+      <div class="summary-icon">👩‍🏫</div>
+      <h3><?= e(tr('Mentors')) ?></h3>
+      <p><?= e(tr('Meet the instructors guiding your learning journey.')) ?></p>
+      <span class="summary-arrow"><?= e(tr('See all mentors')) ?> →</span>
+    </a>
+    <a class="summary-card" href="<?= url('articles.php') ?>">
+      <div class="summary-icon">📖</div>
+      <h3><?= e(tr('Articles')) ?></h3>
+      <p><?= e(tr('Read practical guides and learning tips.')) ?></p>
+      <span class="summary-arrow"><?= e(tr('See all articles')) ?> →</span>
+    </a>
+  </div>
+</section>
+
+<?php if ($socialPosts): ?>
+<section class="section homepage-gallery">
+  <div class="section-heading"><div><span class="eyebrow"><?= e(tr('Follow us')) ?></span><h2><?= e(tr('Learning content from our social channels')) ?></h2><p><?= e(tr('Watch short videos and updates from SkillSphere Nepal on TikTok, YouTube and Facebook.')) ?></p></div></div>
+  <div class="social-grid">
+    <?php foreach ($socialPosts as $socialPost): ?>
+      <article class="social-card" data-platform="<?= e($socialPost['platform']) ?>">
+        <div class="social-media-wrap">
+          <?php if ($socialPost['thumbnail_path']): ?>
+            <img src="<?= e(url($socialPost['thumbnail_path'])) ?>" alt="<?= e($socialPost['title']) ?>" loading="lazy" class="social-thumb">
+            <div class="social-play"><span>▶</span></div>
+          <?php else: ?>
+            <div class="social-placeholder"><?= e(mb_strtoupper(mb_substr($socialPost['platform'], 0, 1))) ?></div>
+          <?php endif; ?>
+          <span class="social-badge"><?= e(ucfirst($socialPost['platform'])) ?></span>
+        </div>
+        <div class="social-body">
+          <h3><?= e($socialPost['title']) ?></h3>
+          <p><?= e(mb_strimwidth($socialPost['caption'], 0, 120, '…')) ?></p>
+          <a class="btn btn-outline btn-full" href="<?= e($socialPost['video_url']) ?>" target="_blank" rel="noopener"><?= e(tr('Watch on ' . ucfirst($socialPost['platform']))) ?> →</a>
+        </div>
+      </article>
+    <?php endforeach; ?>
+  </div>
+</section>
+<?php endif; ?>
+
 <section class="section section-soft">
   <div class="section-heading"><div><span class="eyebrow"><?= e($settings['courses_eyebrow']) ?></span><h2><?= e($settings['courses_title']) ?></h2><p><?= e($settings['courses_description']) ?></p></div><a class="text-link" href="<?= url('courses.php') ?>"><?= e(tr('Browse catalogue')) ?> →</a></div>
   <div class="course-grid">
