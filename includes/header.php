@@ -29,10 +29,10 @@ try {
   <title><?= e($pageTitle) ?> | <?= APP_NAME ?></title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Lora:wght@500;600;700&family=Noto+Sans+Devanagari:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="<?= url('assets/css/design-system.css') ?>?v=3">
-  <link rel="stylesheet" href="<?= url('assets/css/style.css') ?>?v=3">
-  <?php foreach (($pageStylesheets ?? []) as $stylesheet): ?><link rel="stylesheet" href="<?= e(url($stylesheet)) ?>?v=3"><?php endforeach; ?>
-  <link rel="stylesheet" href="<?= url('assets/css/institutional.css') ?>?v=3">
+  <link rel="stylesheet" href="<?= url('assets/css/design-system.css') ?>?v=4">
+  <link rel="stylesheet" href="<?= url('assets/css/style.css') ?>?v=4">
+  <?php foreach (($pageStylesheets ?? []) as $stylesheet): ?><link rel="stylesheet" href="<?= e(url($stylesheet)) ?>?v=4"><?php endforeach; ?>
+  <link rel="stylesheet" href="<?= url('assets/css/institutional.css') ?>?v=4">
   <script>window.APP_BASE_URL = <?= json_encode(url()) ?>;</script>
 </head>
 <body>
