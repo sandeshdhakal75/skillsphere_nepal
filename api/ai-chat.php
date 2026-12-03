@@ -200,3 +200,14 @@ $saveSuggestions->execute([
     json_encode($validatedSuggestions, JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR),
 ]);
 ai_response(['type' => $action, 'suggestions' => $validatedSuggestions]);
+
+if ($action === 'footer_suggestions') {
+    $validated = [];
+    $validated['tagline_en'] = trim((string)($decoded['tagline_en'] ?? ''));
+    $validated['tagline_ne'] = trim((string)($decoded['tagline_ne'] ?? ''));
+    $validated['copyright_text'] = trim((string)($decoded['copyright_text'] ?? ''));
+    $validated['phones'] = array_slice(array_filter((array)($decoded['phones'] ?? []), 'is_string'), 0, 3);
+    $validated['quick_links'] = array_slice(array_filter((array)($decoded['quick_links'] ?? []), 'is_array'), 0, 10);
+    $validated['social_sites'] = array_slice(array_filter((array)($decoded['social_sites'] ?? []), 'is_array'), 0, 10);
+    ai_response(['type' => $action, 'suggestions' => $validated]);
+}
