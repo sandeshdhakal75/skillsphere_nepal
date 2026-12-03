@@ -1865,7 +1865,7 @@ textarea:focus {
   gap: var(--space-3);
 }
 
-/* ─── Scroll reveal ─── */
+/* ─── Scroll reveal — content visible by default, animation as enhancement ─── */
 .js .section-heading,
 .js .learning-step,
 .js .category-card,
@@ -1877,14 +1877,22 @@ textarea:focus {
 .js .ai-banner,
 .js .stats-strip,
 .js .cta-section {
-  opacity: 0;
-  transform: translateY(22px);
+  opacity: 1;
+  transform: none;
   transition: opacity 0.6s ease, transform 0.6s ease;
 }
 
 .js .is-visible {
-  opacity: 1 !important;
-  transform: none !important;
+  animation: slideUp 0.6s ease both;
+}
+
+@keyframes slideUp {
+  from {
+    transform: translateY(22px);
+  }
+  to {
+    transform: none;
+  }
 }
 
 /* Reduced motion */
