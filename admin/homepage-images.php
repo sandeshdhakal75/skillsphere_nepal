@@ -123,6 +123,11 @@ require __DIR__ . '/../includes/header.php';
         <label>Caption — Nepali<input lang="ne" name="caption_ne" maxlength="255" value="<?= e($image['caption_ne']) ?>" required></label>
         <label>Display order<input type="number" name="sort_order" min="0" max="100000" value="<?= (int)$image['sort_order'] ?>" required></label>
         <label><span><input type="checkbox" name="is_active" value="1" <?= $image['is_active'] ? 'checked' : '' ?>> Show on homepage</span></label>
+        <label>Visible to<select name="audience" required>
+          <option value="all" <?= $image['audience'] === 'all' ? 'selected' : '' ?>>Everyone</option>
+          <option value="authenticated" <?= $image['audience'] === 'authenticated' ? 'selected' : '' ?>>Logged-in users only</option>
+          <option value="guest" <?= $image['audience'] === 'guest' ? 'selected' : '' ?>>Non-logged-in users only</option>
+        </select></label>
         <div class="full-field gallery-admin-actions"><button class="btn btn-outline" type="submit">Save changes</button></div>
       </form>
       <form method="post" class="content-delete-form" onsubmit="return confirm('Delete this homepage image?')"><input type="hidden" name="csrf_token" value="<?= e(csrf_token()) ?>"><input type="hidden" name="action" value="delete"><input type="hidden" name="image_id" value="<?= (int)$image['id'] ?>"><button class="btn btn-outline" type="submit">Delete image</button></form>
