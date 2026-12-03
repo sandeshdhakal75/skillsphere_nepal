@@ -15,6 +15,7 @@ $settingsByLanguage = [
 ];
 $imageSetting = $pdo->query("SELECT setting_value FROM site_settings WHERE setting_key='homepage_hero_image'")->fetchColumn();
 $heroImage = is_string($imageSetting) && preg_match('~^uploads/homepage/[a-f0-9]{32}\.(?:jpg|png|webp)$~', $imageSetting) ? $imageSetting : null;
+$backgroundImagesEnabled = (string)($pdo->query("SELECT setting_value FROM site_settings WHERE setting_key='background_images_enabled'")->fetchColumn() ?? '1') === '1';
 $categories = $pdo->query('SELECT id, name, name_ne, slug, description, description_ne FROM categories WHERE is_active=1 ORDER BY sort_order, name')->fetchAll();
 $categoryValues = [];
 foreach ($categories as $category) {
@@ -111,6 +112,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             }
             $saveSetting->execute(['homepage_hero_image', $imagePath ?? '', (int)current_user()['id']]);
 
+            $saveBg = $pdo->prepare(
+                'INSERT INTO site_settings(setting_key,setting_value,updated_by) VALUES(?,?,?)
+                 ON DUPLICATE KEY UPDATE setting_value=VALUES(setting_value),updated_by=VALUES(updated_by)'
+            );
+            $saveBg->execute(['background_images_enabled', isset($_POST['background_images_enabled']) ? '1' : '0', (int)current_user()['id']]);
+
             $saveCategory = $pdo->prepare('UPDATE categories SET name=?,name_ne=?,description=?,description_ne=? WHERE id=? AND is_active=1');
             foreach ($categoryValues as $categoryId => $value) {
                 $saveCategory->execute([$value['name_en'], $value['name_ne'], $value['description_en'] ?: null, $value['description_ne'] ?: null, $categoryId]);
@@ -203,6 +210,13 @@ require __DIR__ . '/../includes/header.php';
       <?php endif; ?>
       <label class="homepage-upload">Upload hero image<input type="file" name="hero_image" accept="image/jpeg,image/png,image/webp"></label>
       <a class="btn btn-outline" href="<?= url('admin/homepage-images.php') ?>">Manage homepage gallery images</a>
+    </section>
+
+    <section class="admin-form-card homepage-admin-group" id="homepage-section-background">
+      <h2>Background images</h2>
+      <p>Full-screen background images shown on every page. Visitors can click anywhere to change the image.</p>
+      <label><span><input type="checkbox" name="background_images_enabled" value="1" <?= $backgroundImagesEnabled ? 'checked' : '' ?>> Enable background images on website</span></label>
+      <p class="muted">When enabled, active images from <a href="<?= url('admin/background-images.php') ?>">Manage background images</a> appear on all pages.</p>
     </section>
 
     <div class="homepage-admin-actions">

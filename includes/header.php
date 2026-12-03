@@ -8,11 +8,17 @@ $navigationItems = navigation_items();
 
 /* Background images for all pages */
 $backgroundImages = [];
+$backgroundImagesEnabled = true;
 try {
-    $bgStmt = db()->query("SELECT id, image_path, alt_en, alt_ne, caption_en, caption_ne FROM background_images WHERE is_active=1 ORDER BY sort_order,id");
-    $backgroundImages = $bgStmt->fetchAll();
+    $bgEnabled = db()->query("SELECT setting_value FROM site_settings WHERE setting_key='background_images_enabled'")->fetchColumn();
+    $backgroundImagesEnabled = (string)($bgEnabled ?? '1') === '1';
+    if ($backgroundImagesEnabled) {
+        $bgStmt = db()->query("SELECT id, image_path, alt_en, alt_ne, caption_en, caption_ne FROM background_images WHERE is_active=1 ORDER BY sort_order,id");
+        $backgroundImages = $bgStmt->fetchAll();
+    }
 } catch (PDOException $e) {
     $backgroundImages = [];
+    $backgroundImagesEnabled = false;
 }
 ?>
 <!doctype html>
@@ -33,11 +39,13 @@ try {
 <a class="skip-link" href="#main-content"><?= e(tr('Skip to main content')) ?></a>
 
 <!-- Background image system -->
+<?php if ($backgroundImagesEnabled && count($backgroundImages) > 0): ?>
 <section id="pageBackgrounds" class="page-backgrounds" aria-label="Page background images" hidden>
   <?php foreach ($backgroundImages as $i => $bg): ?>
     <img src="<?= e(url($bg['image_path'])) ?>" alt="<?= e($bg['alt_en']) ?>" class="page-bg-img<?= $i === 0 ? ' page-bg-active' : '' ?>" data-bg-id="<?= (int)$bg['id'] ?>" data-bg-index="<?= $i ?>">
   <?php endforeach; ?>
 </section>
+<?php endif; ?>
 
 <header class="topbar">
   <a class="brand" href="<?= url('index.php') ?>"><span class="brand-mark" aria-hidden="true">S</span><span>SkillSphere<span class="brand-nepal"> Nepal</span></span></a>
