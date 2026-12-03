@@ -1739,7 +1739,7 @@ textarea:focus {
 .ai-widget {
   position: fixed;
   right: var(--space-6);
-  bottom: var(--space-6);
+  top: var(--space-6);
   z-index: 1000;
 }
 
