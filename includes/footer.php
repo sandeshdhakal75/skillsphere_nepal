@@ -133,7 +133,6 @@ try {
       <span class="footer-copyright"><?= e($copyrightText) ?></span>
       <div class="footer-bottom-right">
         <button class="personalization-settings" type="button" data-open-personalization><?= e(tr('Personalization settings')) ?></button>
-        <a href="<?= url('admin/footer.php') ?>" class="footer-admin-link" rel="noopener"><?= e(tr('Admin')) ?></a>
       </div>
     </div>
   </div>

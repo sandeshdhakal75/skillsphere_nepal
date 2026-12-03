@@ -1672,19 +1672,6 @@ textarea:focus {
   gap: var(--space-4);
 }
 
-.footer-admin-link {
-  color: var(--muted-on-dark);
-  font-size: var(--text-xs);
-  text-decoration: none;
-  text-decoration: underline;
-  text-underline-offset: 3px;
-  transition: color var(--transition-fast);
-}
-
-.footer-admin-link:hover {
-  color: var(--primary-light);
-}
-
 @media (max-width: 900px) {
   .footer-inner {
     grid-template-columns: 1fr 1fr;
@@ -1745,10 +1732,6 @@ textarea:focus {
 }
 
 [data-theme="dark"] .footer-copyright {
-  color: var(--muted-on-dark);
-}
-
-[data-theme="dark"] .footer-admin-link {
   color: var(--muted-on-dark);
 }
 
