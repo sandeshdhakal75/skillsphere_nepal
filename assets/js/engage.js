@@ -81,3 +81,32 @@
     sessionStorage.setItem('ss_bg_hint_seen', '1');
   }
 })();
+
+/* ─── Social media click-to-play embeds ─── */
+(function () {
+  'use strict';
+  document.querySelectorAll('.social-embed-wrap').forEach(function (wrap) {
+    var embedUrl = wrap.getAttribute('data-embed');
+    if (!embedUrl) return;
+    var iframe = wrap.querySelector('iframe.social-embed');
+    var playBtn = wrap.querySelector('.social-play');
+    if (!iframe || !playBtn) return;
+
+    function loadEmbed() {
+      if (wrap.classList.contains('playing')) return;
+      wrap.classList.add('playing');
+      iframe.src = embedUrl;
+      iframe.style.display = 'block';
+    }
+
+    playBtn.addEventListener('click', function (event) {
+      event.stopPropagation();
+      loadEmbed();
+    });
+
+    wrap.addEventListener('click', function (event) {
+      if (event.target.closest('a, button')) return;
+      loadEmbed();
+    });
+  });
+})();

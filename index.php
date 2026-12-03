@@ -136,7 +136,15 @@ try {
       <article class="social-card" data-platform="<?= e($socialPost['platform']) ?>">
         <div class="social-media-wrap">
           <?php if (!empty($socialPost['embed_url'])): ?>
-            <iframe src="<?= e($socialPost['embed_url']) ?>" allowfullscreen loading="lazy" class="social-embed"></iframe>
+            <div class="social-embed-wrap" data-embed="<?= e($socialPost['embed_url']) ?>">
+              <?php if ($socialPost['thumbnail_path']): ?>
+                <img src="<?= e(url($socialPost['thumbnail_path'])) ?>" alt="<?= e($socialPost['title']) ?>" loading="lazy" class="social-thumb">
+              <?php else: ?>
+                <div class="social-placeholder"><?= e(mb_strtoupper(mb_substr($socialPost['platform'], 0, 1))) ?></div>
+              <?php endif; ?>
+              <div class="social-play"><span>▶</span></div>
+              <iframe class="social-embed" allowfullscreen style="display:none;"></iframe>
+            </div>
           <?php elseif ($socialPost['thumbnail_path']): ?>
             <img src="<?= e(url($socialPost['thumbnail_path'])) ?>" alt="<?= e($socialPost['title']) ?>" loading="lazy" class="social-thumb">
             <div class="social-play"><span>▶</span></div>
@@ -147,8 +155,10 @@ try {
         </div>
         <div class="social-body">
           <h3><?= e($socialPost['title']) ?></h3>
-          <p><?= e(tr('Play video directly on this website')) ?></p>
-          <a class="btn btn-outline btn-full" href="<?= e($socialPost['video_url']) ?>" target="_blank" rel="noopener"><?= e(tr('Open on ' . ucfirst($socialPost['platform']))) ?> →</a>
+          <?php if (!empty($socialPost['embed_url'])): ?>
+            <p><?= e(tr('Play video directly on this website')) ?></p>
+          <?php endif; ?>
+          <a class="btn btn-outline btn-full" href="<?= e($socialPost['video_url']) ?>" target="_blank" rel="noopener"><?= e(!empty($socialPost['embed_url']) ? tr('Open on ' . ucfirst($socialPost['platform'])) : tr('Watch video')) ?> →</a>
         </div>
       </article>
     <?php endforeach; ?>
