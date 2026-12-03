@@ -101,5 +101,5 @@ window.CONTENT_TRACKING_CONFIG = <?= json_encode([
 <script src="<?= url('assets/js/ai.js') ?>"></script>
 <script src="<?= url('assets/js/content-recommendations.js') ?>"></script>
 <script src="<?= url('assets/js/read-aloud.js') ?>"></script>
-<script src="<?= url('assets/js/engage.js') ?>"></script>
+<script src="<?= url('assets/js/engage.js') ?>?v=3"></script>
 </body></html>
