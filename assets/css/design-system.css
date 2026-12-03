@@ -204,26 +204,6 @@ object {
   box-shadow: 0 0 0 4px rgb(37 99 235 / 0.15);
 }
 
-/* ─── Skip link ─── */
-.skip-link {
-  position: fixed;
-  z-index: 100;
-  top: 10px;
-  left: 10px;
-  padding: 10px 16px;
-  border-radius: var(--radius-sm);
-  background: var(--ink);
-  color: #fff;
-  font-weight: 700;
-  font-size: var(--text-sm);
-  transform: translateY(-120%);
-  transition: transform var(--transition-base);
-}
-
-.skip-link:focus {
-  transform: translateY(0);
-}
-
 /* ─── Visually hidden ─── */
 .visually-hidden {
   position: absolute !important;
@@ -2730,7 +2710,6 @@ main {
 
 header,
 footer,
-.skip-link,
 .flash,
 .ai-widget,
 .read-aloud-controls,
