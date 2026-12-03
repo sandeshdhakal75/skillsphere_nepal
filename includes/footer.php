@@ -41,55 +41,102 @@ try {
 ?>
 <footer class="footer" id="site-footer">
   <div class="footer-inner">
-    <div><a class="brand footer-brand" href="<?= url('index.php') ?>"><span class="brand-mark" aria-hidden="true">S</span><span>SkillSphere Nepal</span></a><p><?= e($footerContent['tagline']) ?></p></div>
+    <!-- Column 1: Brand + About + Newsletter -->
+    <div class="footer-col footer-brand-col">
+      <div class="footer-brand-group">
+        <a class="brand footer-brand" href="<?= url('index.php') ?>">
+          <span class="brand-mark" aria-hidden="true">S</span><span>SkillSphere Nepal</span>
+        </a>
+        <p class="footer-tagline"><?= e($footerContent['tagline']) ?></p>
+      </div>
+      <?php if ($quickLinks): ?>
+      <div class="footer-newsletter">
+        <span class="footer-section-label"><?= e(tr('Stay updated')) ?></span>
+        <p class="footer-newsletter-desc"><?= e(tr('Get the latest courses, mentorship and learning tips straight to your inbox.')) ?></p>
+        <form class="footer-newsletter-form" action="#" method="post" novalidate>
+          <input type="email" name="email" placeholder="<?= e(tr('Your email address')) ?>" required>
+          <button type="submit"><?= e(tr('Subscribe')) ?></button>
+        </form>
+        <p class="footer-newsletter-note"><?= e(tr('No spam. Unsubscribe anytime.')) ?></p>
+      </div>
+      <?php endif; ?>
+    </div>
 
-    <nav class="footer-links" aria-label="<?= e(tr('Footer navigation')) ?>">
-      <?php foreach ($footerItems as $item): ?>
-        <?php $label = ui_language() === 'ne' ? $item['label_ne'] : $item['label_en']; ?>
-        <?php if ($item['target_type'] === 'logout'): ?>
-          <form method="post" action="<?= url('logout.php') ?>" class="nav-logout-form"><input type="hidden" name="csrf_token" value="<?= e(csrf_token()) ?>"><button class="nav-link-button" type="submit"><?= e($label) ?></button></form>
-        <?php else: ?>
-          <a href="<?= e(navigation_href($item)) ?>"><?= e($label) ?></a>
-        <?php endif; ?>
-      <?php endforeach; ?>
-    </nav>
-
-    <?php if ($quickLinks): ?>
-    <nav class="footer-quick-links" aria-label="<?= e(tr('Quick links')) ?>">
-      <span class="footer-section-label"><?= e(tr('Quick links')) ?></span>
-      <ul class="footer-quick-list">
-        <?php foreach ($quickLinks as $link): ?>
-          <li><a href="<?= e($link['url']) ?>"><?= e($link['title']) ?></a></li>
-        <?php endforeach; ?>
-      </ul>
-    </nav>
-    <?php endif; ?>
-
-    <?php if ($phoneNumbers[1] || $phoneNumbers[2] || $phoneNumbers[3]): ?>
-    <div class="footer-contact" aria-label="<?= e(tr('Contact')) ?>">
-      <span class="footer-section-label"><?= e(tr('Contact')) ?></span>
-      <?php for ($i = 1; $i <= 3; $i++): ?>
-        <?php if ($phoneNumbers[$i]): ?>
-          <a href="tel:<?= e($phoneNumbers[$i]) ?>" class="footer-phone"><?= e($phoneNumbers[$i]) ?></a>
-        <?php endif; ?>
-      <?php endfor; ?>
+    <!-- Column 2: Quick links -->
+    <?php if ($quickLinks || $footerItems): ?>
+    <div class="footer-col footer-links-col">
+      <?php if ($quickLinks): ?>
+      <nav class="footer-quick-links" aria-label="<?= e(tr('Quick links')) ?>">
+        <span class="footer-section-label"><?= e(tr('Quick links')) ?></span>
+        <ul class="footer-quick-list">
+          <?php foreach ($quickLinks as $link): ?>
+            <li><a href="<?= e($link['url']) ?>"><?= e($link['title']) ?></a></li>
+          <?php endforeach; ?>
+        </ul>
+      </nav>
+      <?php endif; ?>
+      <?php if ($footerItems): ?>
+      <nav class="footer-nav" aria-label="<?= e(tr('Footer navigation')) ?>">
+        <span class="footer-section-label"><?= e(tr('Site navigation')) ?></span>
+        <ul class="footer-nav-list">
+          <?php foreach ($footerItems as $item): ?>
+            <?php $label = ui_language() === 'ne' ? $item['label_ne'] : $item['label_en']; ?>
+            <?php if ($item['target_type'] === 'logout'): ?>
+              <li>
+                <form method="post" action="<?= url('logout.php') ?>" class="nav-logout-form inline-form"><input type="hidden" name="csrf_token" value="<?= e(csrf_token()) ?>"><button class="nav-link-button" type="submit"><?= e($label) ?></button></form>
+              </li>
+            <?php else: ?>
+              <li><a href="<?= e(navigation_href($item)) ?>"><?= e($label) ?></a></li>
+            <?php endif; ?>
+          <?php endforeach; ?>
+        </ul>
+      </nav>
+      <?php endif; ?>
     </div>
     <?php endif; ?>
 
-    <?php if ($socialSites): ?>
-    <nav class="footer-social" aria-label="<?= e(tr('Follow us on social media')) ?>">
-      <span class="footer-social-label"><?= e(tr('Follow us')) ?></span>
-      <div class="footer-social-links">
-        <?php foreach ($socialSites as $site): ?>
-          <a href="<?= e($site['url']) ?>" class="footer-social-link" target="_blank" rel="noopener" aria-label="<?= e(ucfirst($site['platform'])) ?>">
-            <span class="footer-social-icon"><?= e($site['icon'] ?: ucfirst(mb_substr($site['platform'], 0, 1))) ?></span>
-          </a>
-        <?php endforeach; ?>
+    <!-- Column 3: Contact -->
+    <?php if ($phoneNumbers[1] || $phoneNumbers[2] || $phoneNumbers[3]): ?>
+    <div class="footer-col footer-contact-col">
+      <div class="footer-contact">
+        <span class="footer-section-label"><?= e(tr('Contact us')) ?></span>
+        <?php for ($i = 1; $i <= 3; $i++): ?>
+          <?php if ($phoneNumbers[$i]): ?>
+            <a href="tel:<?= e($phoneNumbers[$i]) ?>" class="footer-phone"><?= e($phoneNumbers[$i]) ?></a>
+          <?php endif; ?>
+        <?php endfor; ?>
+        <a href="mailto:info@skillspherenepal.com.np" class="footer-email"><?= e(tr('info@skillspherenepal.com.np')) ?></a>
+        <span class="footer-location"><?= e(tr('Kathmandu, Nepal')) ?></span>
       </div>
-    </nav>
+    </div>
+    <?php endif; ?>
+
+    <!-- Column 4: Social media -->
+    <?php if ($socialSites): ?>
+    <div class="footer-col footer-social-col">
+      <nav class="footer-social" aria-label="<?= e(tr('Follow us on social media')) ?>">
+        <span class="footer-social-label"><?= e(tr('Follow us')) ?></span>
+        <div class="footer-social-links">
+          <?php foreach ($socialSites as $site): ?>
+            <a href="<?= e($site['url']) ?>" class="footer-social-link" target="_blank" rel="noopener" aria-label="<?= e(ucfirst($site['platform'])) ?>">
+              <span class="footer-social-icon"><?= e($site['icon'] ?: ucfirst(mb_substr($site['platform'], 0, 1))) ?></span>
+            </a>
+          <?php endforeach; ?>
+        </div>
+      </nav>
+    </div>
     <?php endif; ?>
   </div>
-  <div class="copyright"><?= e($copyrightText) ?> <button class="personalization-settings" type="button" data-open-personalization><?= e(tr('Personalization settings')) ?></button></div>
+
+  <div class="footer-bottom">
+    <div class="footer-bottom-inner">
+      <span class="footer-copyright"><?= e($copyrightText) ?></span>
+      <div class="footer-bottom-right">
+        <button class="personalization-settings" type="button" data-open-personalization><?= e(tr('Personalization settings')) ?></button>
+        <a href="<?= url('admin/footer.php') ?>" class="footer-admin-link" rel="noopener"><?= e(tr('Admin')) ?></a>
+      </div>
+    </div>
+  </div>
 </footer>
 <div class="read-aloud-controls" role="group" aria-label="<?= e(tr('Page reading controls')) ?>">
   <button class="read-aloud-toggle" type="button" id="readAloudToggle" aria-pressed="false" title="<?= e(tr('Read page aloud')) ?>" aria-label="<?= e(tr('Read page aloud')) ?>" aria-describedby="readAloudDescription"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path><path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path></svg></button>
