@@ -39,11 +39,11 @@ $navigationItems = navigation_items();
       <span aria-hidden="true">·</span>
       <a href="<?= e(language_switch_url('en')) ?>" lang="en" <?= $selectedLanguage === 'en' ? 'aria-current="page"' : '' ?>>English</a>
     </div>
-    <button class="theme-toggle" id="themeToggle" type="button" aria-label="<?= e(tr('Toggle dark mode')) ?>" aria-pressed="false" title="<?= e(tr('Toggle dark mode')) ?>">
-      <span class="theme-toggle-icon" aria-hidden="true">🌙</span>
-      <span class="theme-toggle-label visually-hidden"><?= e(tr('Toggle dark mode')) ?></span>
-    </button>
   </nav>
+  <button class="theme-toggle" id="themeToggle" type="button" aria-label="<?= e(tr('Toggle dark mode')) ?>" aria-pressed="false" title="<?= e(tr('Toggle dark mode')) ?>">
+    <span class="theme-toggle-icon" aria-hidden="true">🌙</span>
+    <span class="theme-toggle-label visually-hidden"><?= e(tr('Toggle dark mode')) ?></span>
+  </button>
 </header>
 <?php if ($flashMessage): ?>
 <div class="flash <?= e($flashMessage['type']) ?>" role="<?= $flashMessage['type'] === 'error' ? 'alert' : 'status' ?>" aria-live="<?= $flashMessage['type'] === 'error' ? 'assertive' : 'polite' ?>"><?= e($flashMessage['message']) ?></div>
