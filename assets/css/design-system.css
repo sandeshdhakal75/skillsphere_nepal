@@ -1877,18 +1877,18 @@ textarea:focus {
   }
 }
 
-/* ─── Mobile overlay stacking: prevent fixed widgets from overlapping ─── */
-@media (max-width: 700px) {
+/* ─── Tablet & mobile overlay stacking: prevent fixed widgets from overlapping ─── */
+@media (max-width: 1024px) {
   .read-aloud-controls {
     left: var(--space-3);
-    bottom: 110px;
+    bottom: 120px;
     z-index: 45;
   }
 
   .personalization-banner {
     left: var(--space-3);
     right: var(--space-3);
-    bottom: 90px;
+    bottom: 100px;
     z-index: 85;
     max-width: none;
   }
@@ -1910,7 +1910,8 @@ textarea:focus {
 main {
   padding-bottom: 110px;
 }
-@media (max-width: 700px) {
-  main { padding-bottom: 150px; }
+@media (max-width: 1024px) {
+  main { padding-bottom: 160px; }
 }
+
 
