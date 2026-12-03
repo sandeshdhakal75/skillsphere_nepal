@@ -123,7 +123,6 @@ try {
         </div>
         <div class="social-body">
           <h3><?= e($socialPost['title']) ?></h3>
-          <p><?= e(mb_strimwidth($socialPost['caption'], 0, 120, '…')) ?></p>
           <a class="btn btn-outline btn-full" href="<?= e($socialPost['video_url']) ?>" target="_blank" rel="noopener"><?= e(tr('Watch video')) ?> →</a>
         </div>
       </article>
