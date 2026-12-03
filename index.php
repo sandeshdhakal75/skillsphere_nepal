@@ -73,7 +73,7 @@ require __DIR__ . '/includes/header.php';
 <?php endif; ?>
 
 <?php
-$mentors = db()->query("SELECT * FROM mentors WHERE is_active=1 ORDER BY sort_order,id LIMIT 3")->fetchAll();
+$mentors = db()->query("SELECT * FROM mentors WHERE status='published' ORDER BY sort_order,id LIMIT 3")->fetchAll();
 $articles = db()->query("SELECT * FROM articles WHERE status='published' ORDER BY created_at DESC LIMIT 3")->fetchAll();
 $socialPosts = db()->query("SELECT * FROM social_media_posts WHERE is_active=1 ORDER BY sort_order,id LIMIT 6")->fetchAll();
 ?>
