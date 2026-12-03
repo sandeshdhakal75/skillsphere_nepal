@@ -3057,6 +3057,63 @@ footer,
   line-height: 1;
 }
 
+/* Footer section labels */
+.footer-section-label {
+  display: block;
+  color: var(--muted);
+  font-size: var(--text-sm);
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  margin-bottom: var(--space-3);
+}
+
+/* Footer quick links */
+.footer-quick-links {
+  margin-top: var(--space-6);
+}
+
+.footer-quick-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.footer-quick-list li a {
+  color: var(--ink);
+  text-decoration: none;
+  font-size: var(--text-sm);
+  transition: color var(--transition-base);
+}
+
+.footer-quick-list li a:hover {
+  color: var(--primary);
+  text-decoration: underline;
+}
+
+/* Footer contact / phone numbers */
+.footer-contact {
+  margin-top: var(--space-6);
+}
+
+.footer-phone {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--ink);
+  text-decoration: none;
+  font-size: var(--text-sm);
+  transition: color var(--transition-base);
+}
+
+.footer-phone:hover {
+  color: var(--primary);
+  text-decoration: underline;
+}
+
 
 
 

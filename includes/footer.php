@@ -14,10 +14,35 @@ $aiWidgetContent = public_page_content(db());
 
 $copyrightRaw = db()->query("SELECT setting_value FROM site_settings WHERE setting_key='footer_copyright'")->fetchColumn() ?? '© {year} SkillSphere Nepal. All rights reserved.';
 $copyrightText = str_replace('{year}', (string)date('Y'), $copyrightRaw);
+
+/* Phone numbers */
+$phoneNumbers = [];
+for ($i = 1; $i <= 3; $i++) {
+    $stmt = db()->prepare("SELECT setting_value FROM site_settings WHERE setting_key='footer_phone_{$i}'");
+    $stmt->execute();
+    $phoneNumbers[$i] = $stmt->fetchColumn() ?? '';
+}
+
+/* Quick links */
+$quickLinks = [];
+try {
+    $quickLinks = db()->query("SELECT * FROM footer_quick_links WHERE is_active=1 ORDER BY sort_order,id")->fetchAll();
+} catch (PDOException $e) {
+    $quickLinks = [];
+}
+
+/* Social media sites */
+$socialSites = [];
+try {
+    $socialSites = db()->query("SELECT * FROM social_media_sites WHERE is_active=1 ORDER BY sort_order,id")->fetchAll();
+} catch (PDOException $e) {
+    $socialSites = [];
+}
 ?>
 <footer class="footer" id="site-footer">
   <div class="footer-inner">
     <div><a class="brand footer-brand" href="<?= url('index.php') ?>"><span class="brand-mark" aria-hidden="true">S</span><span>SkillSphere Nepal</span></a><p><?= e($footerContent['tagline']) ?></p></div>
+
     <nav class="footer-links" aria-label="<?= e(tr('Footer navigation')) ?>">
       <?php foreach ($footerItems as $item): ?>
         <?php $label = ui_language() === 'ne' ? $item['label_ne'] : $item['label_en']; ?>
@@ -29,14 +54,29 @@ $copyrightText = str_replace('{year}', (string)date('Y'), $copyrightRaw);
       <?php endforeach; ?>
     </nav>
 
-    <?php
-    $socialSites = [];
-    try {
-        $socialSites = db()->query("SELECT * FROM social_media_sites WHERE is_active=1 ORDER BY sort_order,id")->fetchAll();
-    } catch (PDOException $e) {
-        $socialSites = [];
-    }
-    if ($socialSites): ?>
+    <?php if ($quickLinks): ?>
+    <nav class="footer-quick-links" aria-label="<?= e(tr('Quick links')) ?>">
+      <span class="footer-section-label"><?= e(tr('Quick links')) ?></span>
+      <ul class="footer-quick-list">
+        <?php foreach ($quickLinks as $link): ?>
+          <li><a href="<?= e($link['url']) ?>"><?= e($link['title']) ?></a></li>
+        <?php endforeach; ?>
+      </ul>
+    </nav>
+    <?php endif; ?>
+
+    <?php if ($phoneNumbers[1] || $phoneNumbers[2] || $phoneNumbers[3]): ?>
+    <div class="footer-contact" aria-label="<?= e(tr('Contact')) ?>">
+      <span class="footer-section-label"><?= e(tr('Contact')) ?></span>
+      <?php for ($i = 1; $i <= 3; $i++): ?>
+        <?php if ($phoneNumbers[$i]): ?>
+          <a href="tel:<?= e($phoneNumbers[$i]) ?>" class="footer-phone"><?= e($phoneNumbers[$i]) ?></a>
+        <?php endif; ?>
+      <?php endfor; ?>
+    </div>
+    <?php endif; ?>
+
+    <?php if ($socialSites): ?>
     <nav class="footer-social" aria-label="<?= e(tr('Follow us on social media')) ?>">
       <span class="footer-social-label"><?= e(tr('Follow us')) ?></span>
       <div class="footer-social-links">
