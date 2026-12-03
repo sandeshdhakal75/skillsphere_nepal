@@ -14,10 +14,10 @@ $navigationItems = navigation_items();
   <title><?= e($pageTitle) ?> | <?= APP_NAME ?></title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Lora:wght@500;600;700&family=Noto+Sans+Devanagari:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="<?= url('assets/css/design-system.css') ?>">
-  <link rel="stylesheet" href="<?= url('assets/css/style.css') ?>">
-  <?php foreach (($pageStylesheets ?? []) as $stylesheet): ?><link rel="stylesheet" href="<?= e(url($stylesheet)) ?>"><?php endforeach; ?>
-  <link rel="stylesheet" href="<?= url('assets/css/institutional.css') ?>">
+  <link rel="stylesheet" href="<?= url('assets/css/design-system.css') ?>?v=2">
+  <link rel="stylesheet" href="<?= url('assets/css/style.css') ?>?v=2">
+  <?php foreach (($pageStylesheets ?? []) as $stylesheet): ?><link rel="stylesheet" href="<?= e(url($stylesheet)) ?>?v=2"><?php endforeach; ?>
+  <link rel="stylesheet" href="<?= url('assets/css/institutional.css') ?>?v=2">
   <script>window.APP_BASE_URL = <?= json_encode(url()) ?>;</script>
 </head>
 <body>
