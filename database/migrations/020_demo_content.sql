@@ -1,41 +1,44 @@
 USE skillsphere;
 
 -- ============================================================
-# Demo content for SkillSphere Nepal
-# Inserts sample social media posts, background images,
-# homepage gallery images, categories, courses, mentors, articles
+# SkillSphere Nepal — Complete Demo Content Setup
+# Run this entire file in phpMyAdmin → SQL tab
+# Creates missing columns, adds demo content to all tables
 # ============================================================
 
--- --- Social media posts (demo videos) ---
-INSERT IGNORE INTO social_media_posts (platform, title, video_url, thumbnail_path, sort_order, is_active, audience, created_by, created_at)
-SELECT 'facebook', 'Nepali cooking skills workshop', 'https://www.facebook.com/skillspherenepal/videos/101', 'uploads/social/demo-fb-cooking.jpg', 10, 1, 'all', 1, NOW()
-WHERE NOT EXISTS (SELECT 1 FROM social_media_posts WHERE platform='facebook' AND title='Nepali cooking skills workshop');
+-- --- Ensure audience column exists on all content tables ---
+SET @col_exists = (SELECT COUNT(*) FROM information_schema.columns WHERE table_schema='skillsphere' AND table_name='categories' AND column_name='audience');
+SET @sql = IF(@col_exists = 0, 'ALTER TABLE categories ADD COLUMN audience ENUM(''all'',''authenticated'',''guest'') NOT NULL DEFAULT ''all'' AFTER is_active', 'SELECT ''categories.audience exists'' AS msg');
+PREPARE stmt FROM @sql; EXECUTE stmt; DEALLOCATE PREPARE stmt;
 
-INSERT IGNORE INTO social_media_posts (platform, title, video_url, thumbnail_path, sort_order, is_active, audience, created_by, created_at)
-SELECT 'youtube', 'Learn digital marketing in 10 minutes', 'https://www.youtube.com/watch?v=demo123', 'uploads/social/demo-yt-digital.jpg', 20, 1, 'all', 1, NOW()
-WHERE NOT EXISTS (SELECT 1 FROM social_media_posts WHERE platform='youtube' AND title='Learn digital marketing in 10 minutes');
+SET @col_exists = (SELECT COUNT(*) FROM information_schema.columns WHERE table_schema='skillsphere' AND table_name='courses' AND column_name='audience');
+SET @sql = IF(@col_exists = 0, 'ALTER TABLE courses ADD COLUMN audience ENUM(''all'',''authenticated'',''guest'') NOT NULL DEFAULT ''all'' AFTER status', 'SELECT ''courses.audience exists'' AS msg');
+PREPARE stmt FROM @sql; EXECUTE stmt; DEALLOCATE PREPARE stmt;
 
-INSERT IGNORE INTO social_media_posts (platform, title, video_url, thumbnail_path, sort_order, is_active, audience, created_by, created_at)
-SELECT 'tiktok', 'Quick Nepali language phrases', 'https://www.tiktok.com/@skillsphere/video/demo456', 'uploads/social/demo-tiktok-nepali.jpg', 30, 1, 'all', 1, NOW()
-WHERE NOT EXISTS (SELECT 1 FROM social_media_posts WHERE platform='tiktok' AND title='Quick Nepali language phrases');
+SET @col_exists = (SELECT COUNT(*) FROM information_schema.columns WHERE table_schema='skillsphere' AND table_name='mentors' AND column_name='audience');
+SET @sql = IF(@col_exists = 0, 'ALTER TABLE mentors ADD COLUMN audience ENUM(''all'',''authenticated'',''guest'') NOT NULL DEFAULT ''all'' AFTER status', 'SELECT ''mentors.audience exists'' AS msg');
+PREPARE stmt FROM @sql; EXECUTE stmt; DEALLOCATE PREPARE stmt;
 
--- --- Background images ---
-INSERT IGNORE INTO background_images (image_path, alt_en, alt_ne, caption_en, caption_ne, sort_order, is_active, audience, created_by, created_at)
-SELECT 'uploads/backgrounds/demo-bg-1.jpg', 'Mountain classroom in Nepal', 'नेपालको पर्वतीय कक्षाकोठा', 'Students learning in a mountain classroom', 'पर्वतीय कक्षामा सिक्ने विद्यार्थीहरू', 10, 1, 'all', 1, NOW()
-WHERE NOT EXISTS (SELECT 1 FROM background_images WHERE alt_en='Mountain classroom in Nepal');
+SET @col_exists = (SELECT COUNT(*) FROM information_schema.columns WHERE table_schema='skillsphere' AND table_name='articles' AND column_name='audience');
+SET @sql = IF(@col_exists = 0, 'ALTER TABLE articles ADD COLUMN audience ENUM(''all'',''authenticated'',''guest'') NOT NULL DEFAULT ''all'' AFTER status', 'SELECT ''articles.audience exists'' AS msg');
+PREPARE stmt FROM @sql; EXECUTE stmt; DEALLOCATE PREPARE stmt;
 
-INSERT IGNORE INTO background_images (image_path, alt_en, alt_ne, caption_en, caption_ne, sort_order, is_active, audience, created_by, created_at)
-SELECT 'uploads/backgrounds/demo-bg-2.jpg', 'Library with Nepali books', 'नेपाली पुस्तकसहित पुस्तकालय', 'Quiet study library', 'शान्त अध्ययन पुस्तकालय', 20, 1, 'all', 1, NOW()
-WHERE NOT EXISTS (SELECT 1 FROM background_images WHERE alt_en='Library with Nepali books');
+SET @col_exists = (SELECT COUNT(*) FROM information_schema.columns WHERE table_schema='skillsphere' AND table_name='background_images' AND column_name='audience');
+SET @sql = IF(@col_exists = 0, 'ALTER TABLE background_images ADD COLUMN audience ENUM(''all'',''authenticated'',''guest'') NOT NULL DEFAULT ''all'' AFTER is_active', 'SELECT ''background_images.audience exists'' AS msg');
+PREPARE stmt FROM @sql; EXECUTE stmt; DEALLOCATE PREPARE stmt;
 
--- --- Homepage gallery images ---
-INSERT IGNORE INTO homepage_images (image_path, alt_en, alt_ne, caption_en, caption_ne, sort_order, is_active, audience, created_by)
-SELECT 'uploads/homepage/demo-gallery-1.jpg', 'Coding class in progress', 'कोडिङ कक्षा सञ्चालित', 'Students learning programming', 'प्रोग्रामिङ सिक्दै विद्यार्थीहरू', 10, 1, 'all', 1
-WHERE NOT EXISTS (SELECT 1 FROM homepage_images WHERE alt_en='Coding class in progress');
+SET @col_exists = (SELECT COUNT(*) FROM information_schema.columns WHERE table_schema='skillsphere' AND table_name='social_media_posts' AND column_name='audience');
+SET @sql = IF(@col_exists = 0, 'ALTER TABLE social_media_posts ADD COLUMN audience ENUM(''all'',''authenticated'',''guest'') NOT NULL DEFAULT ''all'' AFTER is_active', 'SELECT ''social_media_posts.audience exists'' AS msg');
+PREPARE stmt FROM @sql; EXECUTE stmt; DEALLOCATE PREPARE stmt;
 
-INSERT IGNORE INTO homepage_images (image_path, alt_en, alt_ne, caption_en, caption_ne, sort_order, is_active, audience, created_by)
-SELECT 'uploads/homepage/demo-gallery-2.jpg', 'Career counseling session', 'करियर परामर्श सत्र', 'One-on-one career guidance', 'एक-एक करियर मार्गदर्शन', 20, 1, 'all', 1
-WHERE NOT EXISTS (SELECT 1 FROM homepage_images WHERE alt_en='Career counseling session');
+SET @col_exists = (SELECT COUNT(*) FROM information_schema.columns WHERE table_schema='skillsphere' AND table_name='homepage_images' AND column_name='audience');
+SET @sql = IF(@col_exists = 0, 'ALTER TABLE homepage_images ADD COLUMN audience ENUM(''all'',''authenticated'',''guest'') NOT NULL DEFAULT ''all'' AFTER is_active', 'SELECT ''homepage_images.audience exists'' AS msg');
+PREPARE stmt FROM @sql; EXECUTE stmt; DEALLOCATE PREPARE stmt;
+
+-- --- Enable background images on website ---
+INSERT IGNORE INTO site_settings (setting_key, setting_value, updated_by)
+VALUES ('background_images_enabled', '1', 1)
+ON DUPLICATE KEY UPDATE setting_value = VALUES(setting_value);
 
 -- --- Categories ---
 INSERT IGNORE INTO categories (name, name_ne, slug, description, description_ne, short_label, sort_order, is_active, audience)
@@ -83,3 +86,44 @@ WHERE NOT EXISTS (SELECT 1 FROM articles WHERE slug='how-to-start-learning');
 INSERT IGNORE INTO articles (slug, title_en, title_ne, excerpt_en, excerpt_ne, body_en, body_ne, author_name, status, feature_page, audience, created_by, created_at)
 SELECT 'legal-rights-nepal', 'Your Legal Rights in Nepal', 'नेपालमा तपाईंका कानुनी अधिकार', 'Know the basics of Nepali law.', 'नेपाली कानुनको आधारभूत कुराहरू थाहा पाउनुहोस्।', 'Every citizen should know their fundamental rights.', 'प्रत्येक नागरिकले आफ्ना मौलिक अधिकार थाहा पाउनु आवश्यक छ।', 'SkillSphere Team', 'published', 'home', 'all', 1, NOW()
 WHERE NOT EXISTS (SELECT 1 FROM articles WHERE slug='legal-rights-nepal');
+
+-- --- Social Media Posts ---
+INSERT IGNORE INTO social_media_posts (platform, title, video_url, thumbnail_path, sort_order, is_active, audience, created_by, created_at)
+SELECT 'facebook', 'Nepali cooking skills workshop', 'https://www.facebook.com/skillspherenepal/videos/101', 'uploads/social/demo-fb-cooking.jpg', 10, 1, 'all', 1, NOW()
+WHERE NOT EXISTS (SELECT 1 FROM social_media_posts WHERE platform='facebook' AND title='Nepali cooking skills workshop');
+
+INSERT IGNORE INTO social_media_posts (platform, title, video_url, thumbnail_path, sort_order, is_active, audience, created_by, created_at)
+SELECT 'youtube', 'Learn digital marketing in 10 minutes', 'https://www.youtube.com/watch?v=demo123', 'uploads/social/demo-yt-digital.jpg', 20, 1, 'all', 1, NOW()
+WHERE NOT EXISTS (SELECT 1 FROM social_media_posts WHERE platform='youtube' AND title='Learn digital marketing in 10 minutes');
+
+INSERT IGNORE INTO social_media_posts (platform, title, video_url, thumbnail_path, sort_order, is_active, audience, created_by, created_at)
+SELECT 'tiktok', 'Quick Nepali language phrases', 'https://www.tiktok.com/@skillsphere/video/demo456', 'uploads/social/demo-tiktok-nepali.jpg', 30, 1, 'all', 1, NOW()
+WHERE NOT EXISTS (SELECT 1 FROM social_media_posts WHERE platform='tiktok' AND title='Quick Nepali language phrases');
+
+-- --- Background Images ---
+INSERT IGNORE INTO background_images (image_path, alt_en, alt_ne, caption_en, caption_ne, sort_order, is_active, audience, created_by, created_at)
+SELECT 'uploads/backgrounds/demo-bg-1.jpg', 'Mountain classroom in Nepal', 'नेपालको पर्वतीय कक्षाकोठा', 'Students learning in a mountain classroom', 'पर्वतीय कक्षामा सिक्ने विद्यार्थीहरू', 10, 1, 'all', 1, NOW()
+WHERE NOT EXISTS (SELECT 1 FROM background_images WHERE alt_en='Mountain classroom in Nepal');
+
+INSERT IGNORE INTO background_images (image_path, alt_en, alt_ne, caption_en, caption_ne, sort_order, is_active, audience, created_by, created_at)
+SELECT 'uploads/backgrounds/demo-bg-2.jpg', 'Library with Nepali books', 'नेपाली पुस्तकसहित पुस्तकालय', 'Quiet study library', 'शान्त अध्ययन पुस्तकालय', 20, 1, 'all', 1, NOW()
+WHERE NOT EXISTS (SELECT 1 FROM background_images WHERE alt_en='Library with Nepali books');
+
+-- --- Homepage Gallery Images ---
+INSERT IGNORE INTO homepage_images (image_path, alt_en, alt_ne, caption_en, caption_ne, sort_order, is_active, audience, created_by)
+SELECT 'uploads/homepage/demo-gallery-1.jpg', 'Coding class in progress', 'कोडिङ कक्षा सञ्चालित', 'Students learning programming', 'प्रोग्रामिङ सिक्दै विद्यार्थीहरू', 10, 1, 'all', 1
+WHERE NOT EXISTS (SELECT 1 FROM homepage_images WHERE alt_en='Coding class in progress');
+
+INSERT IGNORE INTO homepage_images (image_path, alt_en, alt_ne, caption_en, caption_ne, sort_order, is_active, audience, created_by)
+SELECT 'uploads/homepage/demo-gallery-2.jpg', 'Career counseling session', 'करियर परामर्श सत्र', 'One-on-one career guidance', 'एक-एक करियर मार्गदर्शन', 20, 1, 'all', 1
+WHERE NOT EXISTS (SELECT 1 FROM homepage_images WHERE alt_en='Career counseling session');
+
+-- ============================================================
+# Done! Now upload real images via admin pages:
+#   admin/background-images.php
+#   admin/homepage-images.php
+#   admin/social-media.php
+#   admin/courses.php
+#   admin/mentors.php
+# Then hard refresh: Ctrl + F5
+# ============================================================
