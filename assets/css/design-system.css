@@ -1939,4 +1939,46 @@ main {
   main { padding-bottom: 160px; }
 }
 
+/* ─── Graceful image failure handling ─── */
+.image-failed {
+  display: none !important;
+}
+
+img[src]:not([src*='.php']) {
+  background: var(--surface-muted);
+}
+
+.course-art img.image-failed ~ span,
+.course-art .image-failed ~ span,
+.purchase-art img.image-failed ~ span,
+.mentor-card-photo img.image-failed ~ span,
+.mentor-profile-photo img.image-failed ~ span {
+  display: grid !important;
+  place-items: center;
+  color: var(--muted);
+  font-family: var(--font-display);
+  font-weight: 800;
+}
+
+.homepage-gallery-card img.image-failed,
+.article-image-gallery img.image-failed,
+.thumbnail-preview img.image-failed,
+.gallery-admin-preview img.image-failed {
+  display: none !important;
+}
+
+/* User-friendly error messages */
+.flash,
+.form-error,
+.form-success {
+  position: static !important;
+  transform: none !important;
+  max-width: none !important;
+  left: auto !important;
+  top: auto !important;
+  margin: 0 0 var(--space-6) 0 !important;
+  z-index: auto !important;
+}
+
+
 

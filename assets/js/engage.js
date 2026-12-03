@@ -26,4 +26,19 @@
   }, { threshold: 0.15, rootMargin: '0px 0px -40px 0px' });
 
   elements.forEach(function (el) { observer.observe(el); });
+
+  /* Graceful image fallback: if an image fails to load, hide it and show
+     the sibling fallback text/initials instead of a broken-image icon. */
+  document.querySelectorAll('img').forEach(function (img) {
+    img.addEventListener('error', function () {
+      var parent = img.parentElement;
+      if (!parent) return;
+      img.classList.add('image-failed');
+      img.style.display = 'none';
+      var fallback = parent.querySelector('span');
+      if (fallback) fallback.style.display = '';
+      var figure = parent.closest('figure');
+      if (figure) figure.style.display = 'none';
+    });
+  });
 })();
