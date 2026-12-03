@@ -328,6 +328,22 @@ require __DIR__ . '/../includes/header.php';
     </form>
   </div>
 
+  <!-- AI Footer Suggestions -->
+  <div class="admin-form-card homepage-admin-group">
+    <h2>AI Footer Suggestions</h2>
+    <p>Let AI generate complete footer content for your website. Review and apply only the suggestions you like.</p>
+    <?php if (!AI_API_KEY || !AI_API_URL_CONFIGURED): ?>
+      <p class="form-error" role="status">AI is not configured. Set AI_API_KEY and AI_API_URL in the server environment to enable AI footer suggestions.</p>
+    <?php endif; ?>
+    <div class="ai-footer-suggestions">
+      <button class="btn btn-primary" type="button" id="generateFooterSuggestions" <?= (!AI_API_KEY || !AI_API_URL_CONFIGURED) ? 'disabled' : '' ?>>
+        Generate AI footer suggestions
+      </button>
+      <p id="aiFooterStatus" role="status" aria-live="polite"></p>
+      <div id="aiFooterSuggestionsList" class="ai-suggestion-list"></div>
+    </div>
+  </div>
+
   <!-- Social media sites -->
   <div class="admin-form-card homepage-admin-group">
     <h2>Social media links (footer)</h2>
