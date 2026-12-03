@@ -1779,7 +1779,7 @@ textarea:focus {
 .ai-widget-panel {
   position: absolute;
   right: 0;
-  bottom: calc(100% + var(--space-4));
+  top: 100%;
   width: min(400px, calc(100vw - 32px));
 }
 
