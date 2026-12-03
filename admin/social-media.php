@@ -47,18 +47,19 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $order = filter_var($_POST['sort_order'] ?? '', FILTER_VALIDATE_INT);
         if ($order === false || $order < 0 || $order > 100000) throw new RuntimeException('Enter a valid display order.');
         $active = ($_POST['is_active'] ?? '') === '1' ? 1 : 0;
+        $audience = in_array($_POST['audience'] ?? '', ['all', 'authenticated', 'guest'], true) ? $_POST['audience'] : 'all';
         if (isset($_FILES['thumbnail'])) $newThumbnail = store_uploaded_image($_FILES['thumbnail'], 'social');
         if (!$existing && !$newThumbnail) throw new RuntimeException('Choose a thumbnail image (JPEG, PNG, or WebP).');
         $thumbnailPath = $newThumbnail ?: (string)$existing['thumbnail_path'];
 
         $pdo->beginTransaction();
         if ($existing) {
-            $save = $pdo->prepare('UPDATE social_media_posts SET platform=?,title=?,video_url=?,thumbnail_path=?,sort_order=?,is_active=? WHERE id=?');
-            $save->execute([$platform,$title,$videoUrl,$thumbnailPath,$order,$active,(int)$id]);
+            $save = $pdo->prepare('UPDATE social_media_posts SET platform=?,title=?,video_url=?,thumbnail_path=?,sort_order=?,is_active=?,audience=? WHERE id=?');
+            $save->execute([$platform,$title,$videoUrl,$thumbnailPath,$order,$active,$audience,(int)$id]);
             audit_log('social_media_post_updated', 'social_media_post', (string)$id);
         } else {
-            $save = $pdo->prepare('INSERT INTO social_media_posts(platform,title,video_url,thumbnail_path,sort_order,is_active,created_by) VALUES(?,?,?,?,?,?,?)');
-            $save->execute([$platform,$title,$videoUrl,$thumbnailPath,$order,$active,(int)current_user()['id']]);
+            $save = $pdo->prepare('INSERT INTO social_media_posts(platform,title,video_url,thumbnail_path,sort_order,is_active,audience,created_by) VALUES(?,?,?,?,?,?,?,?)');
+            $save->execute([$platform,$title,$videoUrl,$thumbnailPath,$order,$active,$audience,(int)current_user()['id']]);
             $id = (int)$pdo->lastInsertId();
             audit_log('social_media_post_created', 'social_media_post', (string)$id);
         }
@@ -108,6 +109,11 @@ require __DIR__ . '/../includes/header.php';
       <label>Video URL (full link)<input type="url" name="video_url" placeholder="https://..." required></label>
       <label>Display order<input type="number" name="sort_order" min="0" max="100000" value="<?= count($posts) * 10 ?>" required></label>
       <label><span><input type="checkbox" name="is_active" value="1" checked> Show on homepage</span></label>
+      <label>Visible to<select name="audience" required>
+        <option value="all">Everyone</option>
+        <option value="authenticated">Logged-in users only</option>
+        <option value="guest">Non-logged-in users only</option>
+      </select></label>
       <div class="full-field"><button class="btn btn-primary" type="submit">Add social media post</button></div>
     </form>
   </div>
