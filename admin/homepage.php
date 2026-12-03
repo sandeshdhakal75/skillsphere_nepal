@@ -150,7 +150,7 @@ require __DIR__ . '/../includes/header.php';
     <?php foreach ($fieldGroups as $groupIndex => $group): ?><a href="#homepage-section-<?= (int)$groupIndex ?>"><?= e($group['title']) ?></a><?php endforeach; ?>
     <a href="#homepage-section-hero">Hero image</a>
   </nav>
-  <div class="homepage-admin-actions"><button class="btn btn-primary" type="submit" form="homepage-content-form">Save homepage</button><a class="btn btn-outline" href="<?= url('index.php') ?>" target="_blank" rel="noopener">Preview homepage ↗</a></div>
+  <div class="homepage-admin-actions"><button class="btn btn-primary" type="submit" form="homepage-content-form">Save homepage</button><a class="btn btn-outline" href="<?= url('index.php') ?>" target="_blank" rel="noopener">Preview homepage ↗</a><a class="btn btn-outline" href="<?= url('admin/social-media.php') ?>">Manage social media posts ↗</a></div>
 
   <form id="homepage-content-form" method="post" enctype="multipart/form-data" class="homepage-admin-form">
     <input type="hidden" name="csrf_token" value="<?= e(csrf_token()) ?>">
