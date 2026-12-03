@@ -2187,6 +2187,7 @@ textarea:focus {
 /* Ensure page content is never covered by fixed bottom overlays. */
 main {
   padding-bottom: 110px;
+  padding-inline: var(--space-6);
 }
 @media (max-width: 1024px) {
   main { padding-bottom: 160px; }
